@@ -114,6 +114,21 @@ def model_header(m: mujoco.MjModel | None = None) -> str:
     w("/* motor-frame calibration, filled in on the bench (scripts/calibrate.md): q_motor = DIR·q + ZERO */")
     w(f"static const RF_REAL RF_DIR[RF_NQ] = {_arr(np.ones(14))};")
     w(f"static const RF_REAL RF_ZERO[RF_NQ] = {_arr(np.zeros(14))};")
+    gr, ga = sp.gripper, sp.gripper_actuator
+    r = gr["pinion_radius"]
+    w("/* gripper: per-finger opening x ↔ motor angle x / r; stiffness, damping and force limit of the simulated")
+    w("   gripper (on the mean opening) mapped onto the motor: kp = ½ k r², kd = ½ d r², τmax = ½ F r */")
+    w(f"#define RF_GRIP_R {r:.17g}")
+    w(f"#define RF_GRIP_TRAVEL {gr['finger_travel']:.17g}")
+    w(f"#define RF_GRIP_KP {0.5 * 2 * gr['kp'] * r * r:.17g}")
+    w(f"#define RF_GRIP_KD {0.5 * 2 * gr['kd'] * r * r:.17g}")
+    w("/* jaw force limit as a motor torque: write it to the drive's torque-limit register at start-up */")
+    w(f"#define RF_GRIP_TORQUE_LIMIT {0.5 * 2 * gr['force_limit'] * r:.17g}")
+    for k, nm in (("p_max", "P_MAX"), ("v_max", "V_MAX"), ("t_max", "T_MAX"), ("kp_max", "KP_MAX"), ("kd_max", "KD_MAX")):
+        w(f"#define RF_GRIP_{nm} {ga.mit[k]:.17g}")
+    w(f"static const RF_REAL RF_GRIP_DIR[RF_NA] = {_arr(np.ones(2))};")
+    w(f"static const RF_REAL RF_GRIP_ZERO[RF_NA] = {_arr(np.zeros(2))};")
+    w("static const uint8_t RF_GRIP_CAN_ID[RF_NA] = {0x08, 0x18};")
     w("/* CAN identifiers: right arm 0x01-0x07, left arm 0x11-0x17, grippers 0x08 / 0x18 */")
     w("static const uint8_t RF_CAN_ID[RF_NQ] = {0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x11,0x12,0x13,0x14,0x15,0x16,0x17};")
     w("\n#endif")

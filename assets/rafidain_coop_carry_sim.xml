@@ -1,0 +1,302 @@
+<mujoco model="RAFIDAIN R7 v01 [none/carry]">
+ <compiler angle="radian" meshdir="meshes" autolimits="true" />
+ <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="8" />
+ <visual>
+  <global offwidth="2560" offheight="1440" azimuth="140" elevation="-22" />
+  <quality shadowsize="8192" offsamples="8" />
+  <headlight ambient="0.32 0.33 0.35" diffuse="0.42 0.42 0.42" specular="0.1 0.1 0.1" />
+  <map znear="0.01" zfar="60" haze="0.35" />
+  <rgba haze="0.86 0.89 0.93 1" fog="0.86 0.89 0.93 1" />
+  <scale framelength="0.12" framewidth="0.008" />
+ </visual>
+ <statistic center="0.3 0 0.95" extent="1.3" />
+ <default>
+  <default class="col">
+   <geom group="3" contype="1" conaffinity="1" rgba="0.95 0.35 0.2 0.35" friction="0.8 0.005 0.0001" solref="0.004 1" solimp="0.92 0.98 0.001" />
+  </default>
+  <default class="padcol">
+   <geom group="3" contype="1" conaffinity="1" rgba="0.2 0.2 0.2 0.5" friction="1.4 0.02 0.0005" condim="4" solref="0.004 1" solimp="0.95 0.99 0.001" />
+  </default>
+  <default class="vis">
+   <geom group="2" contype="0" conaffinity="0" />
+  </default>
+  <default class="marker">
+   <geom group="1" contype="0" conaffinity="0" />
+   <site group="1" />
+  </default>
+ </default>
+ <asset>
+  <texture type="skybox" builtin="gradient" rgb1="0.80 0.85 0.92" rgb2="0.94 0.95 0.97" width="512" height="3072" />
+  <texture name="floor" type="2d" builtin="checker" rgb1="0.27 0.29 0.32" rgb2="0.31 0.33 0.36" mark="edge" markrgb="0.42 0.44 0.47" width="512" height="512" />
+  <material name="floor" texture="floor" texrepeat="2 2" texuniform="true" metallic="0" roughness="0.75" reflectance="0.08" />
+  <material name="shell" rgba="0.93 0.93 0.91 1" metallic="0" roughness="0.42" />
+  <material name="alu" rgba="0.17 0.18 0.2 1" metallic="1" roughness="0.45" />
+  <material name="alu6" rgba="0.62 0.64 0.67 1" metallic="1" roughness="0.35" />
+  <material name="carbon" rgba="0.045 0.045 0.05 1" metallic="0" roughness="0.22" />
+  <material name="steel" rgba="0.74 0.75 0.77 1" metallic="1" roughness="0.28" />
+  <material name="dark" rgba="0.08 0.08 0.09 1" metallic="0" roughness="0.55" />
+  <material name="pad" rgba="0.1 0.1 0.11 1" metallic="0" roughness="0.9" />
+  <material name="lens" rgba="0.02 0.03 0.05 1" metallic="0" roughness="0.05" />
+  <material name="motor" rgba="0.8 0.24 0.16 1" metallic="1" roughness="0.4" />
+  <material name="pcb" rgba="0.05 0.42 0.22 1" metallic="0" roughness="0.5" />
+  <material name="accent_r" rgba="0.02 0.72 0.52 1" metallic="1" roughness="0.3" emission="0.35" />
+  <material name="accent_l" rgba="0.05 0.42 0.98 1" metallic="1" roughness="0.3" emission="0.35" />
+  <material name="paint" rgba="0.9 0.91 0.92 1" metallic="0" roughness="0.5" />
+  <material name="frame" rgba="0.13 0.14 0.16 1" metallic="1" roughness="0.5" />
+  <material name="tabletop" rgba="0.8 0.77 0.71 1" metallic="0" roughness="0.65" />
+  <material name="mat" rgba="0.16 0.19 0.22 1" metallic="0" roughness="0.85" />
+  <material name="object" rgba="0.95 0.55 0.1 1" metallic="0" roughness="0.5" />
+  <material name="target_r" rgba="0.02 0.85 0.6 0.55" metallic="0" roughness="0.3" emission="0.6" />
+  <material name="target_l" rgba="0.1 0.5 1 0.55" metallic="0" roughness="0.3" emission="0.6" />
+ </asset>
+ <worldbody>
+  <geom name="floor" type="plane" size="4.0 4.0 0.1" material="floor" contype="1" conaffinity="1" group="0" />
+  <light name="key" pos="1.6 -1.8 3.2" dir="-0.45 0.5 -0.85" diffuse="0.95 0.93 0.90" specular="0.3 0.3 0.3" castshadow="true" type="spot" cutoff="75" exponent="2" />
+  <light name="fill" pos="-1.2 2.0 2.6" dir="0.4 -0.6 -0.7" diffuse="0.45 0.48 0.55" specular="0.1 0.1 0.1" castshadow="false" type="directional" />
+  <camera name="overview" pos="1.55 -1.20 1.58" xyaxes="0.692532 0.721387 -0 -0.236042 0.2266 0.944953" fovy="40" />
+  <camera name="front" pos="1.95 0 1.30" xyaxes="0 1 -0 -0.190392 0 0.981708" fovy="40" />
+  <camera name="top" pos="0.45 0 2.75" xyaxes="0 1 0 -1 0 0" fovy="40" />
+  <camera name="side" pos="0.35 -2.3 1.15" xyaxes="1 0 0 0 0.08 1" fovy="38" />
+  <body name="station" pos="0 0 0">
+   <geom class="col" name="cabinet_c" type="box" pos="-0.06 0 0.09" size="0.23 0.28 0.09" />
+   <geom class="col" name="column_c" type="box" pos="0 0 0.6075" size="0.06 0.08 0.4275" />
+   <geom class="col" name="beam_c" type="box" pos="-0.015 0 1.09" size="0.062 0.0679257 0.072" />
+   <body name="head" pos="0.06 0 1.52" quat="0.898794 0 0.438371 0">
+    <camera name="head_cam" pos="0.016 0 0" xyaxes="0 -1 0 0 0 1" fovy="58" />
+   </body>
+   <geom class="col" name="r_clavicle_c" type="cylinder" fromto="-0.0410287 -0.0348502 1.06435 -0.0162513 -0.102926 1.08377" size="0.062" />
+   <geom class="col" name="l_clavicle_c" type="cylinder" fromto="-0.0410287 0.0348502 1.06435 -0.0162513 0.102926 1.08377" size="0.062" />
+   <geom class="col" name="table_c" type="box" pos="0.65 0 0.725" size="0.45 0.65 0.015" />
+   <body name="r_base" pos="-0.0162513 -0.102926 1.08377" quat="0.781301 0.599513 0.10571 0.137764">
+    <inertial pos="-0.000922427 -6.25134e-06 0.0308141" mass="1.26486" fullinertia="0.00147499 0.00153926 0.00186595 -5.00342e-07 -2.80981e-06 -2.22514e-08" />
+    <geom class="col" name="r_base_c" type="cylinder" fromto="0 0 0 0 0 0.0657" size="0.0527" />
+    <body name="r_link1" pos="0 0 0.14">
+     <joint name="r_j1" type="hinge" axis="0 0 1" range="-2.70526 2.70526" armature="0.00972" damping="0.15" frictionloss="0.3" />
+     <inertial pos="1.85592e-17 -0.064684 -0.0106702" mass="1.26493" fullinertia="0.00254359 0.00225071 0.00191348 1.09051e-18 1.14786e-18 0.000458629" />
+     <geom class="col" name="r_l1_cup_c" type="cylinder" fromto="0 -0.1047 0 0 -0.039 0" size="0.0527" />
+     <body name="r_link2" pos="0 0 0">
+      <joint name="r_j2" type="hinge" axis="0 1 0" range="-0.349066 2.04204" armature="0.00972" damping="0.15" frictionloss="0.3" />
+      <inertial pos="2.03772e-12 -0.00500792 0.0332572" mass="0.562281" fullinertia="0.00057516 0.000520272 0.000336382 1.09538e-14 5.44271e-14 -9.28211e-05" />
+      <geom class="col" name="r_l2_ball_c" type="sphere" pos="0 0 0" size="0.04" />
+      <geom class="col" name="r_l2_cup_c" type="cylinder" fromto="0 0 0.014 0 0 0.0733" size="0.0322" />
+      <body name="r_link3" pos="0 0 0">
+       <joint name="r_j3" type="hinge" axis="0 0 1" range="-2.79253 2.79253" armature="0.032" damping="0.35" frictionloss="0.45" />
+       <inertial pos="-0.00225072 -0.0427656 0.243161" mass="0.839919" fullinertia="0.0058407 0.00501433 0.00129106 8.0845e-05 -0.000136416 0.00167383" />
+       <geom class="col" name="r_l3_tube_c" type="capsule" fromto="0 0 0.108 0 0 0.228" size="0.0275" />
+       <geom class="col" name="r_l3_cup_c" type="cylinder" fromto="0 -0.0953 0.3 0 -0.038 0.3" size="0.0322" />
+       <geom class="col" name="r_l3_pod_c" type="box" pos="-0.0315 0 0.171" size="0.0075 0.016 0.035" />
+       <body name="r_link4" pos="0 0 0.3">
+        <joint name="r_j4" type="hinge" axis="0 1 0" range="-0.0872665 2.26893" armature="0.032" damping="0.35" frictionloss="0.45" />
+        <inertial pos="1.71261e-13 -0.00483075 0.0321952" mass="0.477887" fullinertia="0.00042695 0.000380438 0.000270218 1.91351e-15 1.1464e-14 -7.32198e-05" />
+        <geom class="col" name="r_l4_ball_c" type="sphere" pos="0 0 0" size="0.035" />
+        <geom class="col" name="r_l4_cup_c" type="cylinder" fromto="0 0 0.016 0 0 0.068" size="0.0322" />
+        <body name="r_link5" pos="0 0 0">
+         <joint name="r_j5" type="hinge" axis="0 0 1" range="-2.79253 2.79253" armature="0.0018" damping="0.06" frictionloss="0.1" />
+         <inertial pos="-0.00250895 -0.0395983 0.217208" mass="0.717532" fullinertia="0.0041753 0.00357489 0.000973382 7.1287e-05 -0.000113791 0.00124669" />
+         <geom class="col" name="r_l5_tube_c" type="capsule" fromto="0 0 0.104 0 0 0.202" size="0.0245" />
+         <geom class="col" name="r_l5_cup_c" type="cylinder" fromto="0 -0.088 0.27 0 -0.038 0.27" size="0.0322" />
+         <geom class="col" name="r_l5_pod_c" type="box" pos="-0.0285 0 0.154" size="0.0075 0.015 0.032" />
+         <body name="r_link6" pos="0 0 0.27">
+          <joint name="r_j6" type="hinge" axis="0 1 0" range="-2.18166 2.18166" armature="0.0018" damping="0.06" frictionloss="0.1" />
+          <inertial pos="-2.87451e-12 -0.00476121 0.0307462" mass="0.474761" fullinertia="0.000410542 0.000364662 0.000268158 -8.19193e-15 -4.0164e-14 -6.91494e-05" />
+          <geom class="col" name="r_l6_ball_c" type="sphere" pos="0 0 0" size="0.035" />
+          <geom class="col" name="r_l6_cup_c" type="cylinder" fromto="0 0 0.014 0 0 0.066" size="0.0322" />
+          <body name="r_link7" pos="0 0 0">
+           <joint name="r_j7" type="hinge" axis="0 0 1" range="-2.79253 2.79253" armature="0.0018" damping="0.06" frictionloss="0.1" />
+           <inertial pos="0.00602235 1.27613e-19 0.104284" mass="0.621678" fullinertia="0.000557906 0.000629542 0.000663083 2.96911e-21 -8.59866e-05 -1.78414e-20" />
+           <geom class="col" name="r_flange_c" type="cylinder" fromto="0 0 0.0665 0 0 0.08" size="0.0315" />
+           <geom class="col" name="r_grip_body_c" type="box" pos="0 0 0.111" size="0.033 0.058 0.031" />
+           <geom class="col" name="r_grip_cam_c" type="box" pos="0.062 0 0.122" size="0.021 0.021 0.014" />
+           <site name="r_flange" pos="0 0 0.08" size="0.004" group="4" />
+           <site name="r_tcp" pos="0 0 0.18" size="0.005" rgba="1 0.85 0.1 0.8" group="1" />
+           <camera name="r_wrist_cam" pos="0.062 0 0.136" xyaxes="0 1 0 0.965926 -0 0.258819" fovy="58" />
+           <body name="r_finger_a" pos="0 0 0">
+            <joint name="r_finger_a" type="slide" axis="0 1 0" range="0 0.0425" armature="6.0" damping="25" frictionloss="1.5" />
+            <inertial pos="0.0054473 -0.00103273 0.159655" mass="0.0677833" fullinertia="6.24535e-05 5.30511e-05 2.13497e-05 5.49039e-06 9.54239e-06 -1.38768e-05" />
+            <geom class="padcol" name="r_finger_a_c" type="box" pos="0 0.007 0.17265" size="0.011 0.007 0.03335" />
+           </body>
+           <body name="r_finger_b" pos="0 0 0" quat="0 0 0 1">
+            <joint name="r_finger_b" type="slide" axis="0 1 0" range="0 0.0425" armature="6.0" damping="25" frictionloss="1.5" />
+            <inertial pos="0.0054473 -0.00103273 0.159655" mass="0.0677833" fullinertia="6.24535e-05 5.30511e-05 2.13497e-05 5.49039e-06 9.54239e-06 -1.38768e-05" />
+            <geom class="padcol" name="r_finger_b_c" type="box" pos="0 0.007 0.17265" size="0.011 0.007 0.03335" />
+           </body>
+          </body>
+         </body>
+        </body>
+       </body>
+      </body>
+     </body>
+    </body>
+   </body>
+   <body name="l_base" pos="-0.0162513 0.102926 1.08377" quat="0.781301 -0.599513 0.10571 -0.137764">
+    <inertial pos="-0.000922427 6.25134e-06 0.0308141" mass="1.26486" fullinertia="0.00147499 0.00153926 0.00186595 5.00342e-07 -2.80981e-06 2.22514e-08" />
+    <geom class="col" name="l_base_c" type="cylinder" fromto="0 0 0 0 0 0.0657" size="0.0527" />
+    <body name="l_link1" pos="0 0 0.14">
+     <joint name="l_j1" type="hinge" axis="-0 -0 -1" range="-2.70526 2.70526" armature="0.00972" damping="0.15" frictionloss="0.3" />
+     <inertial pos="1.85592e-17 0.064684 -0.0106702" mass="1.26493" fullinertia="0.00254359 0.00225071 0.00191348 -1.09051e-18 1.14786e-18 -0.000458629" />
+     <geom class="col" name="l_l1_cup_c" type="cylinder" fromto="0 0.1047 0 0 0.039 0" size="0.0527" />
+     <body name="l_link2" pos="0 0 0">
+      <joint name="l_j2" type="hinge" axis="-0 1 -0" range="-0.349066 2.04204" armature="0.00972" damping="0.15" frictionloss="0.3" />
+      <inertial pos="2.03772e-12 0.00500792 0.0332572" mass="0.562281" fullinertia="0.00057516 0.000520272 0.000336382 -1.09538e-14 5.44271e-14 9.28211e-05" />
+      <geom class="col" name="l_l2_ball_c" type="sphere" pos="0 0 0" size="0.04" />
+      <geom class="col" name="l_l2_cup_c" type="cylinder" fromto="0 0 0.014 0 0 0.0733" size="0.0322" />
+      <body name="l_link3" pos="0 0 0">
+       <joint name="l_j3" type="hinge" axis="-0 -0 -1" range="-2.79253 2.79253" armature="0.032" damping="0.35" frictionloss="0.45" />
+       <inertial pos="-0.00225072 0.0427656 0.243161" mass="0.839919" fullinertia="0.0058407 0.00501433 0.00129106 -8.0845e-05 -0.000136416 -0.00167383" />
+       <geom class="col" name="l_l3_tube_c" type="capsule" fromto="0 0 0.108 0 0 0.228" size="0.0275" />
+       <geom class="col" name="l_l3_cup_c" type="cylinder" fromto="0 0.0953 0.3 0 0.038 0.3" size="0.0322" />
+       <geom class="col" name="l_l3_pod_c" type="box" pos="-0.0315 0 0.171" size="0.0075 0.016 0.035" />
+       <body name="l_link4" pos="0 0 0.3">
+        <joint name="l_j4" type="hinge" axis="-0 1 -0" range="-0.0872665 2.26893" armature="0.032" damping="0.35" frictionloss="0.45" />
+        <inertial pos="1.71261e-13 0.00483075 0.0321952" mass="0.477887" fullinertia="0.00042695 0.000380438 0.000270218 -1.91351e-15 1.1464e-14 7.32198e-05" />
+        <geom class="col" name="l_l4_ball_c" type="sphere" pos="0 0 0" size="0.035" />
+        <geom class="col" name="l_l4_cup_c" type="cylinder" fromto="0 0 0.016 0 0 0.068" size="0.0322" />
+        <body name="l_link5" pos="0 0 0">
+         <joint name="l_j5" type="hinge" axis="-0 -0 -1" range="-2.79253 2.79253" armature="0.0018" damping="0.06" frictionloss="0.1" />
+         <inertial pos="-0.00250895 0.0395983 0.217208" mass="0.717532" fullinertia="0.0041753 0.00357489 0.000973382 -7.1287e-05 -0.000113791 -0.00124669" />
+         <geom class="col" name="l_l5_tube_c" type="capsule" fromto="0 0 0.104 0 0 0.202" size="0.0245" />
+         <geom class="col" name="l_l5_cup_c" type="cylinder" fromto="0 0.088 0.27 0 0.038 0.27" size="0.0322" />
+         <geom class="col" name="l_l5_pod_c" type="box" pos="-0.0285 0 0.154" size="0.0075 0.015 0.032" />
+         <body name="l_link6" pos="0 0 0.27">
+          <joint name="l_j6" type="hinge" axis="-0 1 -0" range="-2.18166 2.18166" armature="0.0018" damping="0.06" frictionloss="0.1" />
+          <inertial pos="-2.87451e-12 0.00476121 0.0307462" mass="0.474761" fullinertia="0.000410542 0.000364662 0.000268158 8.19193e-15 -4.0164e-14 6.91494e-05" />
+          <geom class="col" name="l_l6_ball_c" type="sphere" pos="0 0 0" size="0.035" />
+          <geom class="col" name="l_l6_cup_c" type="cylinder" fromto="0 0 0.014 0 0 0.066" size="0.0322" />
+          <body name="l_link7" pos="0 0 0">
+           <joint name="l_j7" type="hinge" axis="-0 -0 -1" range="-2.79253 2.79253" armature="0.0018" damping="0.06" frictionloss="0.1" />
+           <inertial pos="0.00602235 -1.27613e-19 0.104284" mass="0.621678" fullinertia="0.000557906 0.000629542 0.000663083 -2.96911e-21 -8.59866e-05 1.78414e-20" />
+           <geom class="col" name="l_flange_c" type="cylinder" fromto="0 0 0.0665 0 0 0.08" size="0.0315" />
+           <geom class="col" name="l_grip_body_c" type="box" pos="0 0 0.111" size="0.033 0.058 0.031" />
+           <geom class="col" name="l_grip_cam_c" type="box" pos="0.062 0 0.122" size="0.021 0.021 0.014" />
+           <site name="l_flange" pos="0 0 0.08" size="0.004" group="4" />
+           <site name="l_tcp" pos="0 0 0.18" size="0.005" rgba="1 0.85 0.1 0.8" group="1" />
+           <camera name="l_wrist_cam" pos="0.062 0 0.136" xyaxes="0 -1 0 -0.965926 -0 -0.258819" fovy="58" />
+           <body name="l_finger_a" pos="0 0 0">
+            <joint name="l_finger_a" type="slide" axis="0 -1 0" range="0 0.0425" armature="6.0" damping="25" frictionloss="1.5" />
+            <inertial pos="0.0054473 0.00103273 0.159655" mass="0.0677833" fullinertia="6.24535e-05 5.30511e-05 2.13497e-05 -5.49039e-06 9.54239e-06 1.38768e-05" />
+            <geom class="padcol" name="l_finger_a_c" type="box" pos="0 -0.007 0.17265" size="0.011 0.007 0.03335" />
+           </body>
+           <body name="l_finger_b" pos="0 0 0" quat="0 0 0 1">
+            <joint name="l_finger_b" type="slide" axis="0 -1 0" range="0 0.0425" armature="6.0" damping="25" frictionloss="1.5" />
+            <inertial pos="0.0054473 0.00103273 0.159655" mass="0.0677833" fullinertia="6.24535e-05 5.30511e-05 2.13497e-05 -5.49039e-06 9.54239e-06 1.38768e-05" />
+            <geom class="padcol" name="l_finger_b_c" type="box" pos="0 -0.007 0.17265" size="0.011 0.007 0.03335" />
+           </body>
+          </body>
+         </body>
+        </body>
+       </body>
+      </body>
+     </body>
+    </body>
+   </body>
+  </body>
+  <body name="r_target" mocap="true" pos="0.45 -0.25 1">
+   <geom class="marker" type="sphere" size="0.018" material="target_r" />
+   <geom class="marker" type="capsule" fromto="0 0 0 0.05 0 0" size="0.003" rgba="1 0.2 0.2 0.9" />
+   <geom class="marker" type="capsule" fromto="0 0 0 0 0.05 0" size="0.003" rgba="0.2 1 0.2 0.9" />
+   <geom class="marker" type="capsule" fromto="0 0 0 0 0 0.05" size="0.003" rgba="0.3 0.4 1 0.9" />
+  </body>
+  <body name="l_target" mocap="true" pos="0.45 0.25 1">
+   <geom class="marker" type="sphere" size="0.018" material="target_l" />
+   <geom class="marker" type="capsule" fromto="0 0 0 0.05 0 0" size="0.003" rgba="1 0.2 0.2 0.9" />
+   <geom class="marker" type="capsule" fromto="0 0 0 0 0.05 0" size="0.003" rgba="0.2 1 0.2 0.9" />
+   <geom class="marker" type="capsule" fromto="0 0 0 0 0 0.05" size="0.003" rgba="0.3 0.4 1 0.9" />
+  </body>
+  <body name="tray" pos="0.45 0 0.746">
+   <freejoint name="tray" />
+   <geom name="tray_base" type="box" size="0.07 0.21 0.006" mass="0.55" friction="0.9 0.01 0.0005" condim="4" material="object" group="2" contype="1" conaffinity="1" solref="0.004 1" solimp="0.95 0.99 0.001" />
+   <geom name="tray_hr" type="box" size="0.015 0.015 0.03" mass="0.08" pos="0 -0.18 0.036" friction="0.9 0.01 0.0005" condim="4" material="object" group="2" contype="1" conaffinity="1" solref="0.004 1" solimp="0.95 0.99 0.001" />
+   <geom name="tray_hl" type="box" size="0.015 0.015 0.03" mass="0.08" pos="0 0.18 0.036" friction="0.9 0.01 0.0005" condim="4" material="object" group="2" contype="1" conaffinity="1" solref="0.004 1" solimp="0.95 0.99 0.001" />
+  </body>
+  <body name="tray_goal" pos="0.5 0 0.746" mocap="true">
+   <geom name="tray_base_ghost" type="box" size="0.07 0.21 0.006" class="marker" rgba="0.15 0.85 0.45 0.22" />
+   <geom name="tray_hr_ghost" type="box" size="0.015 0.015 0.03" pos="0 -0.18 0.036" class="marker" rgba="0.15 0.85 0.45 0.22" />
+   <geom name="tray_hl_ghost" type="box" size="0.015 0.015 0.03" pos="0 0.18 0.036" class="marker" rgba="0.15 0.85 0.45 0.22" />
+  </body>
+ </worldbody>
+ <contact>
+  <exclude body1="r_base" body2="r_link1" />
+  <exclude body1="r_base" body2="r_link2" />
+  <exclude body1="r_base" body2="r_link3" />
+  <exclude body1="r_link1" body2="r_link3" />
+  <exclude body1="r_link2" body2="r_link4" />
+  <exclude body1="r_link3" body2="r_link5" />
+  <exclude body1="r_link4" body2="r_link6" />
+  <exclude body1="r_link5" body2="r_link7" />
+  <exclude body1="r_link6" body2="r_finger_a" />
+  <exclude body1="r_link6" body2="r_finger_b" />
+  <exclude body1="r_finger_a" body2="r_finger_b" />
+  <exclude body1="station" body2="r_link1" />
+  <exclude body1="station" body2="r_link2" />
+  <exclude body1="l_base" body2="l_link1" />
+  <exclude body1="l_base" body2="l_link2" />
+  <exclude body1="l_base" body2="l_link3" />
+  <exclude body1="l_link1" body2="l_link3" />
+  <exclude body1="l_link2" body2="l_link4" />
+  <exclude body1="l_link3" body2="l_link5" />
+  <exclude body1="l_link4" body2="l_link6" />
+  <exclude body1="l_link5" body2="l_link7" />
+  <exclude body1="l_link6" body2="l_finger_a" />
+  <exclude body1="l_link6" body2="l_finger_b" />
+  <exclude body1="l_finger_a" body2="l_finger_b" />
+  <exclude body1="station" body2="l_link1" />
+  <exclude body1="station" body2="l_link2" />
+  <exclude body1="r_link1" body2="l_link1" />
+ </contact>
+ <tendon>
+  <fixed name="r_grip">
+   <joint joint="r_finger_a" coef="0.5" />
+   <joint joint="r_finger_b" coef="0.5" />
+  </fixed>
+  <fixed name="l_grip">
+   <joint joint="l_finger_a" coef="0.5" />
+   <joint joint="l_finger_b" coef="0.5" />
+  </fixed>
+ </tendon>
+ <equality>
+  <joint name="r_grip_sync" joint1="r_finger_a" joint2="r_finger_b" polycoef="0 1 0 0 0" solref="0.004 1" solimp="0.95 0.99 0.001" />
+  <joint name="l_grip_sync" joint1="l_finger_a" joint2="l_finger_b" polycoef="0 1 0 0 0" solref="0.004 1" solimp="0.95 0.99 0.001" />
+ </equality>
+ <actuator>
+  <dcmotor name="r_j1" joint="r_j1" input="pos vel ff" motorconst="1.2405 1.2405" resistance="0.483428" controller="150 0 12 0 0 20.7846" saturation="40 0 0" />
+  <dcmotor name="r_j2" joint="r_j2" input="pos vel ff" motorconst="1.2405 1.2405" resistance="0.483428" controller="150 0 12 0 0 20.7846" saturation="40 0 0" />
+  <dcmotor name="r_j3" joint="r_j3" input="pos vel ff" motorconst="3.78039 3.78039" resistance="2.74395" controller="80 0 5 0 0 20.7846" saturation="27 0 0" />
+  <dcmotor name="r_j4" joint="r_j4" input="pos vel ff" motorconst="3.78039 3.78039" resistance="2.74395" controller="80 0 5 0 0 20.7846" saturation="27 0 0" />
+  <dcmotor name="r_j5" joint="r_j5" input="pos vel ff" motorconst="0.99239 0.99239" resistance="2.75032" controller="30 0 1 0 0 20.7846" saturation="7 0 0" />
+  <dcmotor name="r_j6" joint="r_j6" input="pos vel ff" motorconst="0.99239 0.99239" resistance="2.75032" controller="30 0 1 0 0 20.7846" saturation="7 0 0" />
+  <dcmotor name="r_j7" joint="r_j7" input="pos vel ff" motorconst="0.99239 0.99239" resistance="2.75032" controller="20 0 0.6 0 0 20.7846" saturation="7 0 0" />
+  <position name="r_grip" tendon="r_grip" kp="5000" kv="120" ctrlrange="0 0.0425" forcerange="-240 240" />
+  <dcmotor name="l_j1" joint="l_j1" input="pos vel ff" motorconst="1.2405 1.2405" resistance="0.483428" controller="150 0 12 0 0 20.7846" saturation="40 0 0" />
+  <dcmotor name="l_j2" joint="l_j2" input="pos vel ff" motorconst="1.2405 1.2405" resistance="0.483428" controller="150 0 12 0 0 20.7846" saturation="40 0 0" />
+  <dcmotor name="l_j3" joint="l_j3" input="pos vel ff" motorconst="3.78039 3.78039" resistance="2.74395" controller="80 0 5 0 0 20.7846" saturation="27 0 0" />
+  <dcmotor name="l_j4" joint="l_j4" input="pos vel ff" motorconst="3.78039 3.78039" resistance="2.74395" controller="80 0 5 0 0 20.7846" saturation="27 0 0" />
+  <dcmotor name="l_j5" joint="l_j5" input="pos vel ff" motorconst="0.99239 0.99239" resistance="2.75032" controller="30 0 1 0 0 20.7846" saturation="7 0 0" />
+  <dcmotor name="l_j6" joint="l_j6" input="pos vel ff" motorconst="0.99239 0.99239" resistance="2.75032" controller="30 0 1 0 0 20.7846" saturation="7 0 0" />
+  <dcmotor name="l_j7" joint="l_j7" input="pos vel ff" motorconst="0.99239 0.99239" resistance="2.75032" controller="20 0 0.6 0 0 20.7846" saturation="7 0 0" />
+  <position name="l_grip" tendon="l_grip" kp="5000" kv="120" ctrlrange="0 0.0425" forcerange="-240 240" />
+ </actuator>
+ <sensor>
+  <actuatorfrc name="r_j1_tau" actuator="r_j1" />
+  <actuatorfrc name="r_j2_tau" actuator="r_j2" />
+  <actuatorfrc name="r_j3_tau" actuator="r_j3" />
+  <actuatorfrc name="r_j4_tau" actuator="r_j4" />
+  <actuatorfrc name="r_j5_tau" actuator="r_j5" />
+  <actuatorfrc name="r_j6_tau" actuator="r_j6" />
+  <actuatorfrc name="r_j7_tau" actuator="r_j7" />
+  <contact name="r_hit" subtree1="r_link1" data="found" />
+  <actuatorfrc name="l_j1_tau" actuator="l_j1" />
+  <actuatorfrc name="l_j2_tau" actuator="l_j2" />
+  <actuatorfrc name="l_j3_tau" actuator="l_j3" />
+  <actuatorfrc name="l_j4_tau" actuator="l_j4" />
+  <actuatorfrc name="l_j5_tau" actuator="l_j5" />
+  <actuatorfrc name="l_j6_tau" actuator="l_j6" />
+  <actuatorfrc name="l_j7_tau" actuator="l_j7" />
+  <contact name="l_hit" subtree1="l_link1" data="found" />
+  <contact name="arm_arm" subtree1="r_link1" subtree2="l_link1" data="found" />
+  <contact name="r_env_hit" subtree1="r_link1" body2="station" data="found" />
+  <contact name="l_env_hit" subtree1="l_link1" body2="station" data="found" />
+ </sensor>
+ <keyframe>
+  <key name="home" qpos="0.10472 0.488692 -0.122173 1.72788 1.51844 -1.18682 1.06465 0.02 0.02 0.10472 0.488692 -0.122173 1.72788 1.51844 -1.18682 1.06465 0.02 0.02 0.45 0 0.746 1 0 0 0" ctrl="0.10472 0 0 0.488692 0 0 -0.122173 0 0 1.72788 0 0 1.51844 0 0 -1.18682 0 0 1.06465 0 0 0.02 0.10472 0 0 0.488692 0 0 -0.122173 0 0 1.72788 0 0 1.51844 0 0 -1.18682 0 0 1.06465 0 0 0.02" />
+ </keyframe>
+</mujoco>

@@ -1,0 +1,80 @@
+{
+ "handover": {
+  "default": {
+   "trials": 512,
+   "success": 0.998046875,
+   "hit_env": 0.0,
+   "hit_arms": 0.0,
+   "time_s": 10.100000000000005,
+   "pos_err_mm_median": 2.1553246968819337,
+   "pos_err_mm_p90": 3.18460911252158,
+   "yaw_err_deg_median": 0.13246076628762848,
+   "yaw_err_deg_p90": 0.3315979810829183,
+   "dropped": 0.0
+  },
+  "learned": {
+   "trials": 512,
+   "success": 1.0,
+   "hit_env": 0.0,
+   "hit_arms": 0.0,
+   "time_s": 9.540000000000004,
+   "pos_err_mm_median": 1.6846972544772854,
+   "pos_err_mm_p90": 2.581556394884255,
+   "yaw_err_deg_median": 0.15603631168955426,
+   "yaw_err_deg_p90": 0.37187062875861765,
+   "dropped": 0.0
+  }
+ },
+ "carry": {
+  "default": {
+   "trials": 512,
+   "success": 0.98828125,
+   "hit_env": 0.0,
+   "hit_arms": 0.0,
+   "time_s": 7.020000000000003,
+   "pos_err_mm_median": 0.7394699400364424,
+   "pos_err_mm_p90": 1.4730705563898443,
+   "yaw_err_deg_median": 0.12292103650517086,
+   "yaw_err_deg_p90": 0.396369111436154,
+   "max_tilt_deg_median": 1.0213131601169771,
+   "max_tilt_deg_p90": 1.2931117832700363
+  },
+  "learned": {
+   "trials": 512,
+   "success": 0.986328125,
+   "hit_env": 0.0,
+   "hit_arms": 0.0,
+   "time_s": 7.280000000000004,
+   "pos_err_mm_median": 0.7177467103178841,
+   "pos_err_mm_p90": 1.514988872543975,
+   "yaw_err_deg_median": 0.13508743113300584,
+   "yaw_err_deg_p90": 0.39611788590937974,
+   "max_tilt_deg_median": 0.6996348927800797,
+   "max_tilt_deg_p90": 1.0182422589044366
+  }
+ },
+ "insert": {
+  "default": {
+   "trials": 512,
+   "success": 0.8125,
+   "hit_env": 0.0078125,
+   "hit_arms": 0.080078125,
+   "time_s": 9.320000000000004,
+   "depth_mm_median": 23.99931046611756,
+   "depth_mm_p90": 24.83068235966724,
+   "radial_mm_median": 1.8530645995358999,
+   "radial_mm_p90": 2.576229822559928
+  },
+  "learned": {
+   "trials": 512,
+   "success": 0.974609375,
+   "hit_env": 0.0078125,
+   "hit_arms": 0.013671875,
+   "time_s": 10.720000000000006,
+   "depth_mm_median": 29.894156895132028,
+   "depth_mm_p90": 30.404879670409958,
+   "radial_mm_median": 1.8264031375302183,
+   "radial_mm_p90": 2.1245072130374645
+  }
+ }
+}

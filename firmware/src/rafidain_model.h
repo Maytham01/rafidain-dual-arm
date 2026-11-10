@@ -89,6 +89,22 @@ static const RF_REAL RF_KD_MAX[RF_NQ] = {5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 
 /* motor-frame calibration, filled in on the bench (scripts/calibrate.md): q_motor = DIR·q + ZERO */
 static const RF_REAL RF_DIR[RF_NQ] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
 static const RF_REAL RF_ZERO[RF_NQ] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+/* gripper: per-finger opening x ↔ motor angle x / r; stiffness, damping and force limit of the simulated
+   gripper (on the mean opening) mapped onto the motor: kp = ½ k r², kd = ½ d r², τmax = ½ F r */
+#define RF_GRIP_R 0.012
+#define RF_GRIP_TRAVEL 0.042500000000000003
+#define RF_GRIP_KP 0.35999999999999999
+#define RF_GRIP_KD 0.0086400000000000001
+/* jaw force limit as a motor torque: write it to the drive's torque-limit register at start-up */
+#define RF_GRIP_TORQUE_LIMIT 1.4399999999999999
+#define RF_GRIP_P_MAX 12.5
+#define RF_GRIP_V_MAX 30
+#define RF_GRIP_T_MAX 10
+#define RF_GRIP_KP_MAX 500
+#define RF_GRIP_KD_MAX 5
+static const RF_REAL RF_GRIP_DIR[RF_NA] = {1, 1};
+static const RF_REAL RF_GRIP_ZERO[RF_NA] = {0, 0};
+static const uint8_t RF_GRIP_CAN_ID[RF_NA] = {0x08, 0x18};
 /* CAN identifiers: right arm 0x01-0x07, left arm 0x11-0x17, grippers 0x08 / 0x18 */
 static const uint8_t RF_CAN_ID[RF_NQ] = {0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x11,0x12,0x13,0x14,0x15,0x16,0x17};
 

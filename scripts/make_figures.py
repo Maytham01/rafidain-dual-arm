@@ -210,6 +210,51 @@ def evaluation(path: pathlib.Path):
     _save(fig, "evaluation.png")
 
 
+def coop_figures():
+    """Learning curves of the cooperation skills and the before / after evaluation."""
+    ev_p = ROOT / "runs/coop/evaluation.json"
+    if not ev_p.exists():
+        return
+    ev = json.loads(ev_p.read_text(encoding="utf-8"))
+    tasks = [t for t in ("handover", "carry", "insert") if t in ev]
+    label = {"handover": "handover in the air", "carry": "carrying the tray together", "insert": "hold & insert"}
+    col = {"handover": BLUE, "carry": ORANGE, "insert": AQUA}
+    fig, ax = plt.subplots(figsize=(7.2, 3.6))
+    for t in tasks:
+        h = json.loads((ROOT / f"runs/coop/{t}.json").read_text(encoding="utf-8"))["history"]
+        g = [r["generation"] for r in h]
+        trials = np.cumsum([1] + [0] * (len(g) - 1))
+        ax.plot(g, [100 * r["pop_success"] for r in h], color=col[t], label=label[t], marker="o", ms=4)
+    ax.set_xlabel("generation (640 randomised trials each)")
+    ax.set_ylabel("success of all 20 candidates [%]")
+    ax.set_title("Learning the cooperation skills (cross-entropy search)", loc="left")
+    ax.legend(fontsize=8, loc="lower right")
+    _save(fig, "coop_learning.png")
+
+    fig, axs = plt.subplots(1, 2, figsize=(11, 3.6))
+    x = np.arange(len(tasks))
+    w = 0.36
+    for k, (lab, c) in enumerate((("default", ORANGE), ("learned", BLUE))):
+        v = [100 * ev[t][lab]["success"] for t in tasks]
+        axs[0].bar(x + (k - 0.5) * w, v, w * 0.92, color=c, label="before learning" if lab == "default" else "after learning")
+        for xi, vi in zip(x + (k - 0.5) * w, v):
+            axs[0].text(xi, vi, f"{vi:.1f}", ha="center", va="bottom", fontsize=8, color=INK2)
+        hits = [100 * (ev[t][lab]["hit_arms"] + ev[t][lab]["hit_env"]) for t in tasks]
+        axs[1].bar(x + (k - 0.5) * w, hits, w * 0.92, color=c)
+        for xi, vi in zip(x + (k - 0.5) * w, hits):
+            axs[1].text(xi, vi, f"{vi:.1f}", ha="center", va="bottom", fontsize=8, color=INK2)
+    for ax in axs:
+        ax.set_xticks(x, [label[t].replace(" the ", chr(10) + "the ").replace(" & ", chr(10) + "& ").replace(" in ", chr(10) + "in ")
+                          for t in tasks], fontsize=8)
+    axs[0].set_title("success [%]", loc="left")
+    axs[0].set_ylim(0, 110)
+    axs[1].set_title("collisions per 100 trials (arm–arm or arm–table)", loc="left")
+    axs[0].legend(fontsize=8, loc="lower left")
+    fig.suptitle("Cooperation scenarios — 512 new randomised trials each, before vs after learning", x=0.01, y=1.04,
+                 ha="left", fontweight="bold", color=INK)
+    _save(fig, "coop_evaluation.png")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=None)
@@ -223,3 +268,4 @@ if __name__ == "__main__":
         training(ROOT / a.run)
     if a.eval:
         evaluation(ROOT / a.eval)
+    coop_figures()

@@ -390,15 +390,29 @@ static unsigned f2u(R x, R lo, R hi, int bits) {
 }
 static R u2f(unsigned u, R lo, R hi, int bits) { return (R)u * (hi - lo) / (R)((1u << bits) - 1) + lo; }
 
-void rf_mit_pack(int j, R p, R v, R kp, R kd, R t, uint8_t o[8]) {
-    unsigned pu = f2u(p, -RF_P_MAX[j], RF_P_MAX[j], 16), vu = f2u(v, -RF_V_MAX[j], RF_V_MAX[j], 12);
-    unsigned kpu = f2u(kp, 0, RF_KP_MAX[j], 12), kdu = f2u(kd, 0, RF_KD_MAX[j], 12);
-    unsigned tu = f2u(t, -RF_T_MAX[j], RF_T_MAX[j], 12);
+static void mit_pack_lim(R p, R v, R kp, R kd, R t, R pmax, R vmax, R tmax, R kpmax, R kdmax, uint8_t o[8]) {
+    unsigned pu = f2u(p, -pmax, pmax, 16), vu = f2u(v, -vmax, vmax, 12);
+    unsigned kpu = f2u(kp, 0, kpmax, 12), kdu = f2u(kd, 0, kdmax, 12);
+    unsigned tu = f2u(t, -tmax, tmax, 12);
     o[0] = (uint8_t)(pu >> 8); o[1] = (uint8_t)(pu & 0xFF);
     o[2] = (uint8_t)(vu >> 4); o[3] = (uint8_t)(((vu & 0xF) << 4) | (kpu >> 8));
     o[4] = (uint8_t)(kpu & 0xFF);
     o[5] = (uint8_t)(kdu >> 4); o[6] = (uint8_t)(((kdu & 0xF) << 4) | (tu >> 8));
     o[7] = (uint8_t)(tu & 0xFF);
+}
+
+void rf_mit_pack(int j, R p, R v, R kp, R kd, R t, uint8_t o[8]) {
+    mit_pack_lim(p, v, kp, kd, t, RF_P_MAX[j], RF_V_MAX[j], RF_T_MAX[j], RF_KP_MAX[j], RF_KD_MAX[j], o);
+}
+
+/* Gripper: one motor drives both racks through a pinion of radius r, so a per-finger opening x is a motor
+ * angle x / r.  The simulated gripper (stiffness / damping / force limit on the mean opening) maps to
+ * kp = ½ k r², kd = ½ d r², τ_max = ½ F r on the motor (see rafidain.export.firmware). */
+void rf_gripper_command(int arm, R opening, uint8_t out[8]) {
+    R x = clampr(opening, 0, RF_GRIP_TRAVEL);
+    R p = RF_GRIP_DIR[arm] * x / RF_GRIP_R + RF_GRIP_ZERO[arm];
+    mit_pack_lim(p, 0, RF_GRIP_KP, RF_GRIP_KD, 0, RF_GRIP_P_MAX, RF_GRIP_V_MAX, RF_GRIP_T_MAX, RF_GRIP_KP_MAX,
+                 RF_GRIP_KD_MAX, out);
 }
 
 void rf_mit_command(int j, R q_cmd, R v_cmd, R tau_ff, uint8_t o[8]) {

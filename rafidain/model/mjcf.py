@@ -30,6 +30,16 @@ from ..spec import SIDES, RobotSpec, mat2quat
 
 MIRROR = np.diag([1.0, -1.0, 1.0])
 
+# ── objects of the cooperation scenarios (metres, kilograms) ─────────────────
+COOP_TASKS = ("handover", "carry", "insert")
+COOP = dict(
+    bar_half=(0.015, 0.10, 0.015), bar_mass=0.20,                      # handover: 30×200×30 mm bar
+    tray_half=(0.07, 0.21, 0.006), tray_mass=0.55,                     # carry: 140×420 mm tray with two handles
+    handle_half=(0.015, 0.015, 0.03), handle_mass=0.08, handle_y=0.18,
+    hole_half=0.011, wall=0.014, sleeve_half_h=0.025, sleeve_mass=0.15,  # insert: 22 mm square hole, 50 mm block
+    peg_r=0.0095, peg_half_l=0.045, peg_mass=0.05,                     # Ø19 mm peg, 90 mm long → 1.5 mm clearance a side
+)
+
 # PBR materials: rgba, metallic, roughness, emission
 MATERIALS = {
     "shell": ((0.93, 0.93, 0.91, 1), 0.0, 0.42, 0.0),
@@ -96,7 +106,7 @@ class Builder:
         s, o = self.s, self.o
         ET.SubElement(self.root, "compiler", angle="radian", meshdir="meshes", autolimits="true")
         opt = ET.SubElement(self.root, "option", timestep=_f(s.dt), integrator="implicitfast")
-        if o.task == "lift":
+        if o.task in ("lift",) + COOP_TASKS:
             opt.set("cone", "elliptic")
             opt.set("impratio", "8")
         self._visual()
@@ -258,15 +268,22 @@ class Builder:
             self._arm(root, pre, side)
             self._excludes(pre, side)
         ET.SubElement(self.contact, "exclude", body1=f"{pre}r_link1", body2=f"{pre}l_link1")
-        if o.task == "reach":
+        if o.task == "reach" or o.task in COOP_TASKS:
             for side in SIDES:
                 tgt = ET.SubElement(self.wb, "body", name=f"{pre}{side}_target", mocap="true",
                                     pos=_f(off + np.array([0.45, -0.25 if side == "r" else 0.25, 1.0])))
                 ET.SubElement(tgt, "geom", {"class": "marker"}, type="sphere", size="0.018", material=f"target_{side}")
                 for ax, rgba in (("0.05 0 0", "1 0.2 0.2 0.9"), ("0 0.05 0", "0.2 1 0.2 0.9"), ("0 0 0.05", "0.3 0.4 1 0.9")):
                     ET.SubElement(tgt, "geom", {"class": "marker"}, type="capsule", fromto=f"0 0 0 {ax}", size="0.003", rgba=rgba)
-        elif o.task == "lift":
+        if o.task == "lift":
             self._lift_object(pre, off)
+        elif o.task in COOP_TASKS:
+            self._coop_objects(pre, off, o.task)
+            ET.SubElement(self.sensor, "contact", name=f"{pre}arm_arm", subtree1=f"{pre}r_link1", subtree2=f"{pre}l_link1",
+                          data="found")
+            for side in SIDES:
+                ET.SubElement(self.sensor, "contact", name=f"{pre}{side}_env_hit", subtree1=f"{pre}{side}_link1",
+                              body2=f"{pre}station", data="found")
 
     def _lift_object(self, pre: str, off: np.ndarray):
         tb = self.s.station["table"]
@@ -287,6 +304,56 @@ class Builder:
                       data="found force", reduce="netforce")
         ET.SubElement(self.sensor, "contact", name=f"{pre}object_table", body1=f"{pre}object", body2=f"{pre}station",
                       data="found")
+
+    # ── cooperation scenarios ────────────────────────────────────────────────
+    def _free_box_body(self, name, pos, geoms, ghost=False):
+        b = ET.SubElement(self.wb, "body", name=name, pos=_f(pos), **({"mocap": "true"} if ghost else {}))
+        if not ghost:
+            ET.SubElement(b, "freejoint", name=name)
+        for g in geoms:
+            attrs = {k: (_f(v) if not isinstance(v, str) else v) for k, v in g.items()}
+            if ghost:
+                attrs.update({"class": "marker", "rgba": "0.15 0.85 0.45 0.22", "name": attrs["name"] + "_ghost"})
+                attrs.pop("mass", None)
+                attrs.pop("material", None)
+                attrs.pop("friction", None)
+                attrs.pop("condim", None)
+            else:
+                attrs.setdefault("friction", "0.9 0.01 0.0005")
+                attrs.setdefault("condim", "4")
+                attrs.setdefault("material", "object")
+                attrs.update({"group": "2", "contype": "1", "conaffinity": "1", "solref": "0.004 1",
+                              "solimp": "0.95 0.99 0.001"})
+            ET.SubElement(b, "geom", attrs)
+        return b
+
+    def _coop_objects(self, pre: str, off: np.ndarray, task: str):
+        tb = self.s.station["table"]
+        x0, zt = tb["front_edge_x"] + 0.25, tb["height"]
+        if task == "handover":
+            bar = [dict(name=f"{pre}bar_g", type="box", size=COOP["bar_half"], mass=COOP["bar_mass"])]
+            self._free_box_body(f"{pre}bar", off + (x0, -0.30, zt + COOP["bar_half"][2]), bar)
+            self._free_box_body(f"{pre}bar_goal", off + (x0, 0.30, zt + COOP["bar_half"][2]), bar, ghost=True)
+        elif task == "carry":
+            hx, hy, hz = COOP["tray_half"]
+            hh = COOP["handle_half"]
+            g = [dict(name=f"{pre}tray_base", type="box", size=(hx, hy, hz), mass=COOP["tray_mass"])]
+            for k, sgn in (("r", -1), ("l", 1)):
+                g.append(dict(name=f"{pre}tray_h{k}", type="box", size=hh, mass=COOP["handle_mass"],
+                              pos=(0, sgn * COOP["handle_y"], hz + hh[2])))
+            self._free_box_body(f"{pre}tray", off + (x0, 0.0, zt + hz), g)
+            self._free_box_body(f"{pre}tray_goal", off + (x0 + 0.05, 0.0, zt + hz), g, ghost=True)
+        elif task == "insert":
+            ri, t, h = COOP["hole_half"], COOP["wall"], COOP["sleeve_half_h"]
+            ro = ri + t
+            m = COOP["sleeve_mass"] / 4
+            walls = [dict(name=f"{pre}sleeve_w{i}", type="box", mass=m, material="alu6", size=s_, pos=p_)
+                     for i, (s_, p_) in enumerate((((ro, t / 2, h), (0, ri + t / 2, 0)), ((ro, t / 2, h), (0, -ri - t / 2, 0)),
+                                                   ((t / 2, ri, h), (ri + t / 2, 0, 0)), ((t / 2, ri, h), (-ri - t / 2, 0, 0))))]
+            self._free_box_body(f"{pre}sleeve", off + (x0, 0.24, zt + h), walls)
+            peg = [dict(name=f"{pre}peg_g", type="cylinder", size=(COOP["peg_r"], COOP["peg_half_l"]), mass=COOP["peg_mass"],
+                        material="accent_r")]
+            self._free_box_body(f"{pre}peg", off + (x0, -0.24, zt + COOP["peg_half_l"]), peg)
 
     # ── one arm ──────────────────────────────────────────────────────────────
     def _vec(self, side: str, v) -> np.ndarray:
@@ -469,6 +536,10 @@ class Builder:
         if self.o.task == "lift":
             tb = s.station["table"]
             qpos = qpos + [tb["front_edge_x"] + 0.27, 0.0, tb["height"] + 0.056, 1, 0, 0, 0]
+        elif self.o.task in COOP_TASKS:
+            for b in self.wb.findall("body"):
+                if b.find("freejoint") is not None:
+                    qpos = qpos + [float(v) for v in b.get("pos").split()] + [1, 0, 0, 0]
         attrs["qpos"] = _f(qpos)
         attrs["ctrl"] = _f(ctrl)
         ET.SubElement(kf, "key", attrs)
@@ -501,6 +572,14 @@ def write_all() -> dict:
         p.write_text(make_xml(opt), encoding="utf-8")
         out[name] = p
     return out
+
+
+def coop_path(task: str, kind: str = "sim") -> str:
+    """Model of one cooperation scenario (kind: sim | vis | xray)."""
+    p = specmod.ASSETS / f"rafidain_coop_{task}_{kind}.xml"
+    opt = ModelOptions(visual="none" if kind == "sim" else "hi", task=task, xray=(kind == "xray"))
+    p.write_text(make_xml(opt), encoding="utf-8")
+    return str(p)
 
 
 def model_path(kind: str = "sim", task: str = "reach") -> str:

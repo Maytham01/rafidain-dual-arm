@@ -222,6 +222,22 @@ def verify(policy_path: str | None, n: int = 2000, seed: int = 0) -> dict:
     res["mit"] = {"n": n, "frames_identical": bool(np.array_equal(out[:, :8], ref_b)),
                   "roundtrip_within_1_lsb": bool(quant_ok), "id_err_decoded": bool(np.all(out[:, 11] == 19))}
 
+    # ── gripper frames ────────────────────────────────────────────────────
+    gr, ga = sp.gripper, sp.gripper_actuator
+    r = gr["pinion_radius"]
+    lim = dict(ga.mit)
+    lim["t_max"] = ga.mit["t_max"]
+    rows, ref = [], []
+    for i in range(400):
+        arm, x = i % 2, rng.uniform(-0.005, gr["finger_travel"] + 0.005)
+        xc = min(max(x, 0.0), gr["finger_travel"])
+        tmax = min(gr["force_limit"] * r, ga.mit["t_max"])
+        b = mit_reference(lim, xc / r, 0.0, gr["kp"] * r * r, gr["kd"] * r * r, 0.0)
+        rows.append([arm, x])
+        ref.append(b)
+    out = run(exe, "grip", np.array(rows), 8)
+    res["gripper"] = {"n": len(rows), "frames_identical": bool(np.array_equal(out, np.array(ref)))}
+
     # ── timing of one 50 Hz cycle (policy + 10 set-points with Newton–Euler) ─
     iters = 20000
     t0 = time.perf_counter()
@@ -234,7 +250,8 @@ def verify(policy_path: str | None, n: int = 2000, seed: int = 0) -> dict:
            "obs": res["obs"]["max_abs_err"] < 1e-5,
            "policy": res["policy"]["max_abs_err"] < 1e-5,
            "onnx": res.get("onnx", {}).get("max_abs_err", 1.0) < 1e-5,
-           "mit": res["mit"]["frames_identical"] and res["mit"]["roundtrip_within_1_lsb"] and res["mit"]["id_err_decoded"]}
+           "mit": res["mit"]["frames_identical"] and res["mit"]["roundtrip_within_1_lsb"] and res["mit"]["id_err_decoded"],
+           "gripper": res["gripper"]["frames_identical"]}
     res["pass"] = tol
     res["all_pass"] = all(tol.values())
     out_p = specmod.ROOT / "docs" / "firmware_parity.json"

@@ -72,6 +72,7 @@ void rf_setpoint(const rf_state_t *s, int k, RF_REAL q_cmd[RF_NQ], RF_REAL v_cmd
 /* Damiao MIT-mode CAN frames ---------------------------------------------- */
 void rf_mit_pack(int joint, RF_REAL p, RF_REAL v, RF_REAL kp, RF_REAL kd, RF_REAL t, uint8_t out[8]);
 void rf_mit_command(int joint, RF_REAL q_cmd, RF_REAL v_cmd, RF_REAL tau_ff, uint8_t out[8]);
+void rf_gripper_command(int arm, RF_REAL opening_per_finger, uint8_t out[8]);   /* metres, 0 = closed */
 int  rf_mit_unpack(int joint, const uint8_t in[8], RF_REAL *p, RF_REAL *v, RF_REAL *t,
                    int *err, int *t_mos, int *t_rotor);           /* returns the motor id */
 

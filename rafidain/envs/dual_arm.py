@@ -41,6 +41,8 @@ GAIN_KP, GAIN_KD = 4, 6            # slots of kp / kd inside actuator_gainprm of
 @dataclass
 class EnvConfig:
     task: str = "reach"
+    model_xml: str | None = None   # use another model (the cooperation scenarios) instead of the reach model
+    use_bank: bool = True          # random reach goals; the cooperation scenarios make their own
     action_space: str = "task"     # task: tool twist + posture through the DLS layer · joint: Δ joint set-points
     residual: bool = True          # task space only: the policy adds a correction to the resolved-rate law
     res_k_pos: float = 5.0         # 1/s  gains of that classical law
@@ -93,7 +95,7 @@ class DualArmEnv:
     def __init__(self, cfg: EnvConfig | None = None, **kw):
         self.cfg = cfg = cfg or EnvConfig(**kw)
         self.spec = sp = specmod.load()
-        self.xml_path = mjcf.model_path("sim", cfg.task)
+        self.xml_path = cfg.model_xml or mjcf.model_path("sim", cfg.task)
         self.model = mujoco.MjModel.from_xml_path(self.xml_path)
         self.idx = idx = RobotIndex(self.model, sp)
         self.n = n = cfg.num_envs
@@ -128,7 +130,7 @@ class DualArmEnv:
         self.q_lsb = np.tile([2 * j.actuator.mit["p_max"] / 65535 for j in sp.joints], 2)
         self.dq_lsb = np.tile([2 * j.actuator.mit["v_max"] / 4095 for j in sp.joints], 2)
 
-        self.bank = load_bank(self.model, self.xml_path)
+        self.bank = load_bank(self.model, self.xml_path) if cfg.use_bank else None
 
         # per-env model parameters (domain randomisation) ----------------------
         self._nom = {}
@@ -159,8 +161,12 @@ class DualArmEnv:
         self.obs_dim = 14 * 4 + 2 * 15
         self.critic_dim = self.obs_dim + 14 + 14 + 1
         self._all = np.arange(n)
+        self._post_init()
         self._res_scale = np.tile(np.r_[np.full(6, cfg.res_scale), 1.0], 2)
         self.reset()
+
+    def _post_init(self):
+        """Hook for subclasses: called once the batch and the state arrays exist, before the first reset."""
 
     # ── helpers ──────────────────────────────────────────────────────────────
     def _tcp(self) -> tuple[np.ndarray, np.ndarray]:
@@ -273,31 +279,7 @@ class DualArmEnv:
             q_new = self.q_des + self.task_delta(a_task, q)
         else:
             q_new = self.q_des + a * self.dq_max
-        q_new = np.clip(q_new, q - cfg.track_window, q + cfg.track_window)
-        q_new = np.clip(q_new, self.lo_cmd, self.hi_cmd)
-        self.q_des_prev2[:] = self.q_des_prev
-        self.q_des_prev[:] = self.q_des
-        self.q_des[:] = q_new
-
-        c = cfg.chunks
-        v_new = (self.q_des - self.q_des_prev) / self.dt
-        v_old = (self.q_des_prev - self.q_des_prev2) / self.dt
-        lat = self.latency[:, None]
-        failed = None
-        for k in range(c):
-            # what the host computed `lat` chunks ago is what the drives execute now
-            fresh = k >= lat
-            ph_new = (k + 1 - lat) / c
-            ph_old = (c + k + 1 - lat) / c
-            q_cmd = np.where(fresh, self.q_des_prev + (self.q_des - self.q_des_prev) * ph_new,
-                             self.q_des_prev2 + (self.q_des_prev - self.q_des_prev2) * ph_old)
-            self.ctrl[:, idx.c_pos] = q_cmd
-            self.ctrl[:, idx.c_vel] = np.where(fresh, v_new, v_old)
-            self.ctrl[:, idx.c_ff] = self.ff_scale * self.bias[:, idx.dadr]
-            try:
-                self.b.step(nstep=self.sub, stage=STAGE_VEL)
-            except mjbatch.SimulationError as exc:      # a diverged copy is reset, the others carry on
-                failed = exc.ids if failed is None else np.union1d(failed, exc.ids)
+        failed = self._simulate(q_new)
 
         self.t += 1
         self.ep_len += 1
@@ -346,6 +328,36 @@ class DualArmEnv:
             self._reset_ids(np.nonzero(done)[0])
         obs, critic = self._observe()
         return obs, critic, reward.astype(np.float32), terminated, truncated, info
+
+    def _simulate(self, q_new: np.ndarray):
+        """Send new joint set-points through the drives for one policy step (interpolation, latency, feed-forward)."""
+        cfg, idx = self.cfg, self.idx
+        q = self.qpos[:, idx.qadr]
+        q_new = np.clip(q_new, q - cfg.track_window, q + cfg.track_window)
+        q_new = np.clip(q_new, self.lo_cmd, self.hi_cmd)
+        self.q_des_prev2[:] = self.q_des_prev
+        self.q_des_prev[:] = self.q_des
+        self.q_des[:] = q_new
+        c = cfg.chunks
+        v_new = (self.q_des - self.q_des_prev) / self.dt
+        v_old = (self.q_des_prev - self.q_des_prev2) / self.dt
+        lat = self.latency[:, None]
+        failed = None
+        for k in range(c):
+            # what the host computed `lat` chunks ago is what the drives execute now
+            fresh = k >= lat
+            ph_new = (k + 1 - lat) / c
+            ph_old = (c + k + 1 - lat) / c
+            q_cmd = np.where(fresh, self.q_des_prev + (self.q_des - self.q_des_prev) * ph_new,
+                             self.q_des_prev2 + (self.q_des_prev - self.q_des_prev2) * ph_old)
+            self.ctrl[:, idx.c_pos] = q_cmd
+            self.ctrl[:, idx.c_vel] = np.where(fresh, v_new, v_old)
+            self.ctrl[:, idx.c_ff] = self.ff_scale * self.bias[:, idx.dadr]
+            try:
+                self.b.step(nstep=self.sub, stage=STAGE_VEL)
+            except mjbatch.SimulationError as exc:      # a diverged copy is reset, the others carry on
+                failed = exc.ids if failed is None else np.union1d(failed, exc.ids)
+        return failed
 
     def jacobians(self) -> np.ndarray:
         """(n, 2, 6, 7) TCP Jacobians of both arms at the current state (from the joint frames)."""

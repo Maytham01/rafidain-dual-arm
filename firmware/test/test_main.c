@@ -91,6 +91,14 @@ int main(int argc, char **argv) {
             rf_apply_action(&s, act);
             fwrite(s.q_des, sizeof(double), 14, fo);
         }
+    } else if (!strcmp(mode, "grip")) {             /* arm, opening -> bytes[8] */
+        for (long i = 0; i + 2 <= n; i += 2) {
+            uint8_t fr[8];
+            double o8[8];
+            rf_gripper_command((int)in[i], in[i + 1], fr);
+            for (int k = 0; k < 8; ++k) o8[k] = fr[k];
+            fwrite(o8, sizeof o8, 1, fo);
+        }
     } else if (!strcmp(mode, "loop")) {             /* timing of one full 50 Hz cycle on this machine */
         rf_state_t s;
         double q0[14] = {0};

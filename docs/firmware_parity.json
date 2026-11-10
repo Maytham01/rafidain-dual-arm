@@ -33,8 +33,12 @@
   "roundtrip_within_1_lsb": true,
   "id_err_decoded": true
  },
+ "gripper": {
+  "n": 400,
+  "frames_identical": true
+ },
  "timing": {
-  "host_cycle_us_upper_bound": 70.25125999998636,
+  "host_cycle_us_upper_bound": 73.31626499999402,
   "iters": 20000
  },
  "pass": {
@@ -44,7 +48,8 @@
   "obs": true,
   "policy": true,
   "onnx": true,
-  "mit": true
+  "mit": true,
+  "gripper": true
  },
  "all_pass": true
 }

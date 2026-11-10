@@ -29,6 +29,8 @@ uint32_t port_micros(void);
 int      port_estop_pressed(void);
 /* goal source: a host PC, a joystick, a vision node … (returns 1 when a new goal arrived) */
 int      port_get_goal(RF_REAL pos[RF_NA][3], RF_REAL rot[RF_NA][9]);
+/* gripper openings per finger [m] from the task layer (the cooperation scenarios run on the host) */
+void     port_get_grip(RF_REAL opening[RF_NA]);
 
 #define TICK_US 2000u                    /* 500 Hz */
 #define FEEDBACK_TIMEOUT_TICKS 5         /* 10 ms without a frame from a motor → stop */
@@ -119,6 +121,13 @@ int rf_main_loop(void) {
             uint8_t fr[8];
             rf_mit_command(j, qc[j], vc[j], tf[j], fr);
             port_can_send(bus_of(j), RF_CAN_ID[j], fr);
+        }
+        RF_REAL grip[RF_NA];
+        port_get_grip(grip);
+        for (int a = 0; a < RF_NA; ++a) {           /* grippers: one MIT frame each, same 500 Hz tick */
+            uint8_t fr[8];
+            rf_gripper_command(a, grip[a], fr);
+            port_can_send(a, RF_GRIP_CAN_ID[a], fr);
         }
         k = (k + 1) % RF_CHUNKS;
     }
