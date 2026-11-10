@@ -1,0 +1,105 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  RAFIDAIN R7 — dual 7-DOF arm research station
+#  SINGLE SOURCE OF TRUTH.  CAD, mass properties, the MuJoCo model, the control
+#  gains, the learning environment and the firmware tables are all generated
+#  from this file:      python scripts/build_all.py
+#
+#  Units: metres, radians (angles written in degrees carry the _deg suffix),
+#  kilograms, N·m.  Right arm is nominal; the left arm is its exact mirror image.
+# ─────────────────────────────────────────────────────────────────────────────
+name: RAFIDAIN R7
+version: v01
+
+# ── Kinematics ───────────────────────────────────────────────────────────────
+# 7R anthropomorphic S-R-S chain (spherical shoulder – revolute elbow – spherical
+# wrist), the same kinematic class as the research reference arms.  In the arm
+# base frame B the zero pose is the arm stretched along +z_B and the joint axes
+# alternate  z y z y z y z.  Three points fully describe it:
+#   S shoulder centre (J1,J2,J3 intersect) · E elbow (J4) · W wrist centre (J5,J6,J7 intersect)
+kinematics:
+  d_bs: 0.140     # mount face → S
+  l_se: 0.300     # S → E   (upper arm)
+  l_ew: 0.270     # E → W   (forearm)
+  l_wf: 0.080     # W → tool flange (ISO 9409-1-50-4-M6)
+  l_ft: 0.100     # flange → TCP (pinch centre of the gripper)
+
+# ── Joints ───────────────────────────────────────────────────────────────────
+# kp/kd  : joint impedance used by the drive (MIT mode) + host damping feed-forward
+# vel_cmd: speed limit enforced on the commanded joint trajectory (≤ rated speed)
+joints:
+  - {name: j1, label: shoulder pan,   at: S, axis: z, actuator: DM-J8009P-2EC, range_deg: [-155, 155], vel_cmd: 2.5, kp: 150.0, kd: 12.0}
+  - {name: j2, label: shoulder lift,  at: S, axis: y, actuator: DM-J8009P-2EC, range_deg: [-20, 117],  vel_cmd: 2.5, kp: 150.0, kd: 12.0}
+  - {name: j3, label: upper-arm roll, at: S, axis: z, actuator: DM-J4340-2EC,  range_deg: [-160, 160], vel_cmd: 2.5, kp: 80.0,  kd: 5.0}
+  - {name: j4, label: elbow,          at: E, axis: y, actuator: DM-J4340-2EC,  range_deg: [-5, 130],   vel_cmd: 2.5, kp: 80.0,  kd: 5.0}
+  - {name: j5, label: forearm roll,   at: E, axis: z, actuator: DM-J4310-2EC,  range_deg: [-160, 160], vel_cmd: 4.0, kp: 30.0,  kd: 1.0}
+  - {name: j6, label: wrist pitch,    at: W, axis: y, actuator: DM-J4310-2EC,  range_deg: [-125, 125], vel_cmd: 4.0, kp: 30.0,  kd: 1.0}
+  - {name: j7, label: flange roll,    at: W, axis: z, actuator: DM-J4310-2EC,  range_deg: [-160, 160], vel_cmd: 4.0, kp: 20.0,  kd: 0.6}
+
+# ── Gripper (direct-drive rack & pinion, back-drivable, force controlled) ────
+gripper:
+  actuator: DM-J4310-2EC
+  pinion_radius: 0.012        # m  → 1 rad of motor = 12 mm of travel per finger
+  finger_travel: 0.0425       # m per finger  (0 … 85 mm opening)
+  force_limit: 120.0          # N per finger, limited in software (motor could give 250 N cont.)
+  kp: 2500.0                  # N/m   (position servo on the opening)
+  kd: 60.0                    # N·s/m
+  body: {x: 0.066, y: 0.110, z: 0.062}     # gripper body envelope
+  finger: {x: 0.022, y: 0.012, z: 0.064}   # one jaw
+  pad_friction: 1.4
+
+# ── Mechanical layout (millimetres here: these feed the CAD) ─────────────────
+layout_mm:
+  # cantilevered pitch joints: distance from the arm centre-line to the output face
+  ear_shoulder: 37.0
+  ear_elbow: 36.0
+  ear_wrist: 36.0
+  cup_wall: 2.2          # PA12-CF motor cover wall
+  cup_clear: 0.5         # radial clearance motor ↔ cover
+  wall_plate: 6.0        # 7075 back plate that carries a stator
+  ear_plate: 6.0         # 7075 plate bolted on an output flange
+  flange_plate: 6.0
+  upper_tube: {od: 50.0, id: 46.0, z0: 96.0, z1: 240.0}    # roll-wrapped CF tube, in S frame
+  fore_tube:  {od: 44.0, id: 40.5, z0: 92.0, z1: 214.0}    # in E frame
+  j3_z0: 20.0            # J3 stator start along the upper arm (S frame)
+  j5_z0: 22.0            # J5 stator start along the forearm (E frame)
+  j7_z0: 20.0            # J7 stator start along the tool axis (W frame)
+  base_flange: {r: 62.0, t: 8.0, pcd: 108.0, bolts: 6}
+
+# ── Materials ────────────────────────────────────────────────────────────────
+materials:
+  al7075: {density: 2810.0, note: machined structural plates / yokes}
+  al6061: {density: 2700.0, note: flanges, torso}
+  cf_tube: {density: 1550.0, note: roll-wrapped carbon tube}
+  pa12cf: {density: 1150.0, note: SLS / FDM carbon-filled nylon covers}
+  tpu:    {density: 1200.0, note: finger pads}
+  fr4:    {density: 1850.0, note: PCB}
+  steel:  {density: 7850.0}
+
+# lumped items that the CAD does not model as solids (per arm)
+lumped_mass:
+  fasteners_fraction: 0.06      # of structural mass, spread on each link
+  cable_per_metre: 0.085        # kg/m  (2×14 AWG power + shielded CAN pair + sleeve)
+  spine_board: 0.035            # upper-arm power/CAN hub PCB
+  tool_board: 0.040             # forearm tool I/O PCB (buck, IMU, camera hub)
+  wrist_camera: 0.060           # RGB-D close-range camera on the gripper
+  rated_payload: 1.0            # kg — design payload used by the torque budget
+
+# ── Station ──────────────────────────────────────────────────────────────────
+station:
+  shoulder_width: 0.460         # S_left ↔ S_right
+  shoulder_height: 1.120        # S above the floor
+  shoulder_x: 0.030             # S ahead of the column axis
+  mount_yaw_deg: 20.0           # J1 axis rotated forward from pure lateral
+  mount_pitch_deg: 15.0         # J1 axis rotated upward
+  table: {height: 0.740, size_x: 0.900, size_y: 1.300, thickness: 0.030, front_edge_x: 0.200}
+  column: {size_x: 0.120, size_y: 0.160}
+  cabinet: {size_x: 0.460, size_y: 0.560, size_z: 0.180, centre_x: -0.060}
+  head_camera: {height: 1.520, x: 0.060, pitch_deg: 52.0}
+
+# ── Simulation / control timing ──────────────────────────────────────────────
+timing:
+  physics_dt: 0.002             # 500 Hz — the CAN MIT set-point rate on the real robot
+  decimation: 10                # policy at 50 Hz
+
+# ── Home pose (computed by scripts/build_all.py, then frozen here) ───────────
+home_deg: [6.0, 28.0, -7.0, 99.0, 87.0, -68.0, 61.0]

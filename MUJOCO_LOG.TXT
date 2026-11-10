@@ -1,0 +1,4 @@
+ERROR Tue Nov 10 02:24:35 2026: Failed to open filament asset 'pbr.filamat' at 'filament:pbr.filamat'
+
+ERROR Tue Nov 10 02:24:41 2026: Failed to open filament asset 'pbr.filamat' at 'filament:pbr.filamat'
+

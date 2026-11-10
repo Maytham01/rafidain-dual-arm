@@ -1,0 +1,26 @@
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+assets/cache/
+scratch/
+firmware/build/
+
+# training: keep the final run's config, log and last model only
+runs/*/model_0*.pt
+runs_*.out
+
+# generated, regenerable in seconds
+assets/rafidain_farm_*.xml
+
+# private-backup safety rules
+.env
+*.env
+*.key
+*.pem
+*.p12
+secrets*
+*.db
+node_modules/

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rafidain"
+version = "0.1.0"
+description = "RAFIDAIN R7 — dual 7-DOF arm research station: spec -> CAD -> MuJoCo -> batched learning -> firmware"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0",
+    "mujoco>=4.0",
+    "gymnasium>=1.0",
+    "pyyaml>=6.0",
+    "torch>=2.4",
+    "imageio>=2.34",
+    "imageio-ffmpeg>=0.5",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+cad = ["cadquery>=2.5"]
+export = ["onnx>=1.16", "onnxruntime>=1.18"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["rafidain*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

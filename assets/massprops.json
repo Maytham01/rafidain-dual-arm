@@ -1,0 +1,636 @@
+{
+ "bodies": {
+  "base": {
+   "mass": 1.2648642455361885,
+   "com": [
+    -0.0009224273765322968,
+    -6.251338206989492e-06,
+    0.030814101916115666
+   ],
+   "fullinertia": [
+    0.0014749888773189896,
+    0.0015392603276924233,
+    0.0018659464018121596,
+    -5.003417265175712e-07,
+    -2.8098070322232566e-06,
+    -2.2251368896301347e-08
+   ]
+  },
+  "link1": {
+   "mass": 1.2649283482394797,
+   "com": [
+    1.855921851007824e-17,
+    -0.06468398898439286,
+    -0.010670152126168985
+   ],
+   "fullinertia": [
+    0.002543585541468197,
+    0.002250709174274493,
+    0.0019134796446535667,
+    1.0905102806906756e-18,
+    1.1478586017164812e-18,
+    0.0004586294878312205
+   ]
+  },
+  "link2": {
+   "mass": 0.5622806830814298,
+   "com": [
+    2.037717969651249e-12,
+    -0.0050079184522358825,
+    0.03325716589937714
+   ],
+   "fullinertia": [
+    0.0005751595326783194,
+    0.0005202722184936156,
+    0.00033638183414796816,
+    1.0953816892869222e-14,
+    5.442711720884938e-14,
+    -9.282110830656643e-05
+   ]
+  },
+  "link3": {
+   "mass": 0.8399191362118826,
+   "com": [
+    -0.0022507191321528026,
+    -0.04276560462126434,
+    0.24316146258828447
+   ],
+   "fullinertia": [
+    0.005840700225226573,
+    0.005014329842109223,
+    0.0012910611415472282,
+    8.084504278442143e-05,
+    -0.0001364156214322645,
+    0.0016738250658331407
+   ]
+  },
+  "link4": {
+   "mass": 0.47788747445028695,
+   "com": [
+    1.7126115211413953e-13,
+    -0.00483075356707142,
+    0.03219518860642013
+   ],
+   "fullinertia": [
+    0.0004269502933723479,
+    0.0003804383298254696,
+    0.0002702175924931819,
+    1.913514473367358e-15,
+    1.1463977276346572e-14,
+    -7.321978450334413e-05
+   ]
+  },
+  "link5": {
+   "mass": 0.7175319245589848,
+   "com": [
+    -0.0025089522826548523,
+    -0.03959833062685409,
+    0.21720813229105565
+   ],
+   "fullinertia": [
+    0.004175299426071591,
+    0.003574890947785032,
+    0.0009733817441705783,
+    7.128702776138505e-05,
+    -0.00011379065253629765,
+    0.001246686941919169
+   ]
+  },
+  "link6": {
+   "mass": 0.47476098521123417,
+   "com": [
+    -2.8745114912995125e-12,
+    -0.004761212019396776,
+    0.03074621085329249
+   ],
+   "fullinertia": [
+    0.00041054208635293903,
+    0.00036466223969056587,
+    0.0002681583315113778,
+    -8.191934556193303e-15,
+    -4.0163984393338674e-14,
+    -6.914935089684199e-05
+   ]
+  },
+  "link7": {
+   "mass": 0.6216777808503334,
+   "com": [
+    0.006022354474553304,
+    1.2761277717652886e-19,
+    0.10428418411557785
+   ],
+   "fullinertia": [
+    0.000557905875931997,
+    0.0006295423528556352,
+    0.0006630833050681506,
+    2.9691129849514376e-21,
+    -8.598661214309533e-05,
+    -1.7841439166895075e-20
+   ]
+  },
+  "finger": {
+   "mass": 0.06778331268000001,
+   "com": [
+    0.005447297325864482,
+    -0.001032727287768783,
+    0.1596546048603655
+   ],
+   "fullinertia": [
+    6.24535146293458e-05,
+    5.305107056135024e-05,
+    2.134974863961171e-05,
+    5.490393192473955e-06,
+    9.542387638952581e-06,
+    -1.387675400148135e-05
+   ]
+  }
+ },
+ "manifest": {
+  "base": [
+   {
+    "file": "base__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "base__alu6.stl",
+    "mat": "alu6",
+    "internal": false,
+    "tris": {
+     "hi": 1448,
+     "lo": 1448
+    }
+   },
+   {
+    "file": "base__dark.stl",
+    "mat": "dark",
+    "internal": false,
+    "tris": {
+     "hi": 32,
+     "lo": 32
+    }
+   },
+   {
+    "file": "base__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 912,
+     "lo": 912
+    }
+   },
+   {
+    "file": "base__steel.stl",
+    "mat": "steel",
+    "internal": false,
+    "tris": {
+     "hi": 1600,
+     "lo": 1600
+    }
+   },
+   {
+    "file": "base__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   }
+  ],
+  "link1": [
+   {
+    "file": "link1__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link1__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 652,
+     "lo": 652
+    }
+   },
+   {
+    "file": "link1__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 912,
+     "lo": 912
+    }
+   },
+   {
+    "file": "link1__steel.stl",
+    "mat": "steel",
+    "internal": false,
+    "tris": {
+     "hi": 3200,
+     "lo": 3200
+    }
+   },
+   {
+    "file": "link1__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   }
+  ],
+  "link2": [
+   {
+    "file": "link2__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link2__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 636,
+     "lo": 636
+    }
+   },
+   {
+    "file": "link2__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 2548,
+     "lo": 2548
+    }
+   },
+   {
+    "file": "link2__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   }
+  ],
+  "link3": [
+   {
+    "file": "link3__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link3__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 2256,
+     "lo": 2256
+    }
+   },
+   {
+    "file": "link3__carbon.stl",
+    "mat": "carbon",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link3__lens.stl",
+    "mat": "lens",
+    "internal": false,
+    "tris": {
+     "hi": 12,
+     "lo": 12
+    }
+   },
+   {
+    "file": "link3__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 836,
+     "lo": 836
+    }
+   },
+   {
+    "file": "link3__steel.stl",
+    "mat": "steel",
+    "internal": false,
+    "tris": {
+     "hi": 2400,
+     "lo": 2400
+    }
+   },
+   {
+    "file": "link3__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   },
+   {
+    "file": "link3__x_pcb.stl",
+    "mat": "pcb",
+    "internal": true,
+    "tris": {
+     "hi": 12
+    }
+   }
+  ],
+  "link4": [
+   {
+    "file": "link4__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link4__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 636,
+     "lo": 636
+    }
+   },
+   {
+    "file": "link4__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 2688,
+     "lo": 2688
+    }
+   },
+   {
+    "file": "link4__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   }
+  ],
+  "link5": [
+   {
+    "file": "link5__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link5__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 2252,
+     "lo": 2252
+    }
+   },
+   {
+    "file": "link5__carbon.stl",
+    "mat": "carbon",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link5__lens.stl",
+    "mat": "lens",
+    "internal": false,
+    "tris": {
+     "hi": 12,
+     "lo": 12
+    }
+   },
+   {
+    "file": "link5__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 840,
+     "lo": 840
+    }
+   },
+   {
+    "file": "link5__steel.stl",
+    "mat": "steel",
+    "internal": false,
+    "tris": {
+     "hi": 2400,
+     "lo": 2400
+    }
+   },
+   {
+    "file": "link5__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   },
+   {
+    "file": "link5__x_pcb.stl",
+    "mat": "pcb",
+    "internal": true,
+    "tris": {
+     "hi": 12
+    }
+   }
+  ],
+  "link6": [
+   {
+    "file": "link6__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 408,
+     "lo": 408
+    }
+   },
+   {
+    "file": "link6__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 636,
+     "lo": 636
+    }
+   },
+   {
+    "file": "link6__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 2676,
+     "lo": 2676
+    }
+   },
+   {
+    "file": "link6__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   }
+  ],
+  "link7": [
+   {
+    "file": "link7__accent.stl",
+    "mat": "accent",
+    "internal": false,
+    "tris": {
+     "hi": 36,
+     "lo": 36
+    }
+   },
+   {
+    "file": "link7__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 56,
+     "lo": 56
+    }
+   },
+   {
+    "file": "link7__alu6.stl",
+    "mat": "alu6",
+    "internal": false,
+    "tris": {
+     "hi": 1652,
+     "lo": 1652
+    }
+   },
+   {
+    "file": "link7__dark.stl",
+    "mat": "dark",
+    "internal": false,
+    "tris": {
+     "hi": 12,
+     "lo": 12
+    }
+   },
+   {
+    "file": "link7__lens.stl",
+    "mat": "lens",
+    "internal": false,
+    "tris": {
+     "hi": 400,
+     "lo": 400
+    }
+   },
+   {
+    "file": "link7__shell.stl",
+    "mat": "shell",
+    "internal": false,
+    "tris": {
+     "hi": 48,
+     "lo": 48
+    }
+   },
+   {
+    "file": "link7__x_motor.stl",
+    "mat": "motor",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   },
+   {
+    "file": "link7__x_steel.stl",
+    "mat": "steel",
+    "internal": true,
+    "tris": {
+     "hi": 200
+    }
+   }
+  ],
+  "finger": [
+   {
+    "file": "finger__alu.stl",
+    "mat": "alu",
+    "internal": false,
+    "tris": {
+     "hi": 28,
+     "lo": 28
+    }
+   },
+   {
+    "file": "finger__pad.stl",
+    "mat": "pad",
+    "internal": false,
+    "tris": {
+     "hi": 12,
+     "lo": 12
+    }
+   },
+   {
+    "file": "finger__x_alu.stl",
+    "mat": "alu",
+    "internal": true,
+    "tris": {
+     "hi": 12
+    }
+   },
+   {
+    "file": "finger__x_steel.stl",
+    "mat": "steel",
+    "internal": true,
+    "tris": {
+     "hi": 12
+    }
+   }
+  ]
+ },
+ "summary": {
+  "arm_mass_kg": 6.3594,
+  "moving_mass_kg": 5.0946,
+  "checks_passed": 24,
+  "checks_total": 24
+ },
+ "gripper": {
+  "travel": 42.5,
+  "fx": 22.0,
+  "fy": 12.0,
+  "fz": 64.0,
+  "pad": 2.0,
+  "bx": 66.0,
+  "bz": 62.0,
+  "by": 116.0,
+  "z_fl": 80.0,
+  "z_body1": 142.0,
+  "z_tip": 206.0,
+  "z_tcp": 180.0,
+  "cam_x": 62.0,
+  "cam_z": 134.0
+ }
+}

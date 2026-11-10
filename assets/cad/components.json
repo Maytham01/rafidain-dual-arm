@@ -1,0 +1,658 @@
+{
+ "components": [
+  {
+   "body": "base",
+   "name": "mount_flange",
+   "material": "alu6",
+   "mass_g": 271.8,
+   "internal": false
+  },
+  {
+   "body": "base",
+   "name": "mount_bolts",
+   "material": "steel",
+   "mass_g": 22.2,
+   "internal": false
+  },
+  {
+   "body": "base",
+   "name": "j1_motor",
+   "material": "motor",
+   "mass_g": 896.0,
+   "internal": true
+  },
+  {
+   "body": "base",
+   "name": "j1_cup",
+   "material": "shell",
+   "mass_g": 45.32,
+   "internal": false
+  },
+  {
+   "body": "base",
+   "name": "j1_ring",
+   "material": "accent",
+   "mass_g": 9.11,
+   "internal": false
+  },
+  {
+   "body": "base",
+   "name": "io_boss",
+   "material": "dark",
+   "mass_g": 17.02,
+   "internal": false
+  },
+  {
+   "body": "base",
+   "name": "io_plugs",
+   "material": "steel",
+   "mass_g": 3.42,
+   "internal": false
+  },
+  {
+   "body": "link1",
+   "name": "j2_motor",
+   "material": "motor",
+   "mass_g": 896.0,
+   "internal": true
+  },
+  {
+   "body": "link1",
+   "name": "j2_wall",
+   "material": "alu",
+   "mass_g": 99.54,
+   "internal": false
+  },
+  {
+   "body": "link1",
+   "name": "j2_cup",
+   "material": "shell",
+   "mass_g": 46.83,
+   "internal": false
+  },
+  {
+   "body": "link1",
+   "name": "j2_ring",
+   "material": "accent",
+   "mass_g": 9.11,
+   "internal": false
+  },
+  {
+   "body": "link1",
+   "name": "j2_bolts",
+   "material": "steel",
+   "mass_g": 5.47,
+   "internal": false
+  },
+  {
+   "body": "link1",
+   "name": "yoke",
+   "material": "alu",
+   "mass_g": 196.67,
+   "internal": false
+  },
+  {
+   "body": "link1",
+   "name": "j1_out_bolts",
+   "material": "steel",
+   "mass_g": 5.47,
+   "internal": false
+  },
+  {
+   "body": "link1",
+   "name": "l1_cable",
+   "material": "cable",
+   "mass_g": 5.84,
+   "internal": true
+  },
+  {
+   "body": "link2",
+   "name": "j3_motor",
+   "material": "motor",
+   "mass_g": 362.0,
+   "internal": true
+  },
+  {
+   "body": "link2",
+   "name": "j3_back",
+   "material": "alu",
+   "mass_g": 43.65,
+   "internal": false
+  },
+  {
+   "body": "link2",
+   "name": "j3_cup",
+   "material": "shell",
+   "mass_g": 23.7,
+   "internal": false
+  },
+  {
+   "body": "link2",
+   "name": "j3_ring",
+   "material": "accent",
+   "mass_g": 5.45,
+   "internal": false
+  },
+  {
+   "body": "link2",
+   "name": "bracket",
+   "material": "alu",
+   "mass_g": 95.33,
+   "internal": false
+  },
+  {
+   "body": "link2",
+   "name": "cap",
+   "material": "shell",
+   "mass_g": 30.29,
+   "internal": false
+  },
+  {
+   "body": "link2",
+   "name": "l2_cable",
+   "material": "cable",
+   "mass_g": 1.87,
+   "internal": true
+  },
+  {
+   "body": "link3",
+   "name": "ua_fittings",
+   "material": "alu",
+   "mass_g": 141.8,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "ua_tube",
+   "material": "carbon",
+   "mass_g": 71.35,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "ua_out_bolts",
+   "material": "steel",
+   "mass_g": 2.16,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "j4_motor",
+   "material": "motor",
+   "mass_g": 362.0,
+   "internal": true
+  },
+  {
+   "body": "link3",
+   "name": "j4_wall",
+   "material": "alu",
+   "mass_g": 43.65,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "j4_cup",
+   "material": "shell",
+   "mass_g": 23.7,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "j4_ring",
+   "material": "accent",
+   "mass_g": 5.45,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "j4_bolts",
+   "material": "steel",
+   "mass_g": 2.59,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "ua_yoke",
+   "material": "alu",
+   "mass_g": 113.26,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "spine_pod",
+   "material": "shell",
+   "mass_g": 17.97,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "spine_lid",
+   "material": "lens",
+   "mass_g": 6.0,
+   "internal": false
+  },
+  {
+   "body": "link3",
+   "name": "spine_pcb",
+   "material": "pcb",
+   "mass_g": 35.0,
+   "internal": true
+  },
+  {
+   "body": "link3",
+   "name": "ua_cable",
+   "material": "cable",
+   "mass_g": 14.99,
+   "internal": true
+  },
+  {
+   "body": "link4",
+   "name": "j5_motor",
+   "material": "motor",
+   "mass_g": 300.0,
+   "internal": true
+  },
+  {
+   "body": "link4",
+   "name": "j5_back",
+   "material": "alu",
+   "mass_g": 43.65,
+   "internal": false
+  },
+  {
+   "body": "link4",
+   "name": "j5_cup",
+   "material": "shell",
+   "mass_g": 20.5,
+   "internal": false
+  },
+  {
+   "body": "link4",
+   "name": "j5_ring",
+   "material": "accent",
+   "mass_g": 5.45,
+   "internal": false
+  },
+  {
+   "body": "link4",
+   "name": "bracket",
+   "material": "alu",
+   "mass_g": 80.13,
+   "internal": false
+  },
+  {
+   "body": "link4",
+   "name": "cap",
+   "material": "shell",
+   "mass_g": 26.29,
+   "internal": false
+  },
+  {
+   "body": "link4",
+   "name": "l4_cable",
+   "material": "cable",
+   "mass_g": 1.87,
+   "internal": true
+  },
+  {
+   "body": "link5",
+   "name": "fa_fittings",
+   "material": "alu",
+   "mass_g": 130.12,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "fa_tube",
+   "material": "carbon",
+   "mass_g": 46.56,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "fa_out_bolts",
+   "material": "steel",
+   "mass_g": 2.16,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "j6_motor",
+   "material": "motor",
+   "mass_g": 300.0,
+   "internal": true
+  },
+  {
+   "body": "link5",
+   "name": "j6_wall",
+   "material": "alu",
+   "mass_g": 43.65,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "j6_cup",
+   "material": "shell",
+   "mass_g": 20.5,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "j6_ring",
+   "material": "accent",
+   "mass_g": 5.45,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "j6_bolts",
+   "material": "steel",
+   "mass_g": 2.59,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "fa_yoke",
+   "material": "alu",
+   "mass_g": 91.87,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "tool_pod",
+   "material": "shell",
+   "mass_g": 15.74,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "tool_lid",
+   "material": "lens",
+   "mass_g": 6.0,
+   "internal": false
+  },
+  {
+   "body": "link5",
+   "name": "tool_pcb",
+   "material": "pcb",
+   "mass_g": 40.0,
+   "internal": true
+  },
+  {
+   "body": "link5",
+   "name": "fa_cable",
+   "material": "cable",
+   "mass_g": 12.89,
+   "internal": true
+  },
+  {
+   "body": "link6",
+   "name": "j7_motor",
+   "material": "motor",
+   "mass_g": 300.0,
+   "internal": true
+  },
+  {
+   "body": "link6",
+   "name": "j7_back",
+   "material": "alu",
+   "mass_g": 43.65,
+   "internal": false
+  },
+  {
+   "body": "link6",
+   "name": "j7_cup",
+   "material": "shell",
+   "mass_g": 20.5,
+   "internal": false
+  },
+  {
+   "body": "link6",
+   "name": "j7_ring",
+   "material": "accent",
+   "mass_g": 5.45,
+   "internal": false
+  },
+  {
+   "body": "link6",
+   "name": "bracket",
+   "material": "alu",
+   "mass_g": 78.09,
+   "internal": false
+  },
+  {
+   "body": "link6",
+   "name": "cap",
+   "material": "shell",
+   "mass_g": 25.2,
+   "internal": false
+  },
+  {
+   "body": "link6",
+   "name": "l6_cable",
+   "material": "cable",
+   "mass_g": 1.87,
+   "internal": true
+  },
+  {
+   "body": "link7",
+   "name": "tool_flange",
+   "material": "alu6",
+   "mass_g": 73.97,
+   "internal": false
+  },
+  {
+   "body": "link7",
+   "name": "grip_plate",
+   "material": "alu",
+   "mass_g": 77.87,
+   "internal": false
+  },
+  {
+   "body": "link7",
+   "name": "grip_motor",
+   "material": "motor",
+   "mass_g": 300.0,
+   "internal": true
+  },
+  {
+   "body": "link7",
+   "name": "grip_shell",
+   "material": "shell",
+   "mass_g": 75.09,
+   "internal": false
+  },
+  {
+   "body": "link7",
+   "name": "grip_pinion",
+   "material": "steel",
+   "mass_g": 25.6,
+   "internal": true
+  },
+  {
+   "body": "link7",
+   "name": "grip_strip",
+   "material": "accent",
+   "mass_g": 0.98,
+   "internal": false
+  },
+  {
+   "body": "link7",
+   "name": "cam_bracket",
+   "material": "alu",
+   "mass_g": 5.15,
+   "internal": false
+  },
+  {
+   "body": "link7",
+   "name": "wrist_cam",
+   "material": "dark",
+   "mass_g": 60.0,
+   "internal": false
+  },
+  {
+   "body": "link7",
+   "name": "wrist_cam_lens",
+   "material": "lens",
+   "mass_g": 1.0,
+   "internal": false
+  },
+  {
+   "body": "link7",
+   "name": "l7_cable",
+   "material": "cable",
+   "mass_g": 2.01,
+   "internal": true
+  },
+  {
+   "body": "finger",
+   "name": "jaw",
+   "material": "alu",
+   "mass_g": 40.01,
+   "internal": false
+  },
+  {
+   "body": "finger",
+   "name": "pad",
+   "material": "pad",
+   "mass_g": 2.28,
+   "internal": false
+  },
+  {
+   "body": "finger",
+   "name": "carriage",
+   "material": "alu",
+   "mass_g": 2.25,
+   "internal": true
+  },
+  {
+   "body": "finger",
+   "name": "rack",
+   "material": "steel",
+   "mass_g": 23.24,
+   "internal": true
+  }
+ ],
+ "checks": [
+  {
+   "check": "base:j1_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link1:j2_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link2:j3_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link3:j4_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link3:spine_pcb clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link4:j5_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link5:j6_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link5:tool_pcb clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link6:j7_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link7:grip_motor clear of the structure",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "base ↔ link1 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link1 ↔ link2 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link2 ↔ link3 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link3 ↔ link4 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link4 ↔ link5 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link5 ↔ link6 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link6 ↔ link7 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link7 ↔ finger no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "base ↔ link2 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link1 ↔ link3 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link2 ↔ link4 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link3 ↔ link5 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link4 ↔ link6 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  },
+  {
+   "check": "link5 ↔ link7 no interference (zero pose)",
+   "value_mm3": 0.0,
+   "ok": true
+  }
+ ]
+}

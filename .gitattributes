@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.stl binary
+*.step binary
+*.png binary
+*.mp4 binary
+*.pt binary
+*.onnx binary
+*.npz binary

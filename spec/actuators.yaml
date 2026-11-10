@@ -1,0 +1,97 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  RAFIDAIN — actuator database
+#
+#  Every number carries its provenance:
+#    [ds]   published vendor figure (datasheet / manual / vendor table), see docs/SOURCES.md
+#    [calc] derived from [ds] numbers by the formula written next to it
+#    [est]  engineering estimate — NOT published; must be identified on the real
+#           hardware (scripts/sysid_plan.md) and is randomised during training
+#
+#  All figures are for a 24 V bus (the station is designed around 24 V SELV).
+#  Units: SI (N·m, rad/s, kg, m, kg·m², A, Ω, H).
+# ─────────────────────────────────────────────────────────────────────────────
+bus_voltage: 24.0
+
+actuators:
+
+  DM-J8009P-2EC:
+    vendor: Damiao
+    description: >-
+      Quasi-direct-drive joint, 9:1 planetary, crossed-roller output bearing ("P"),
+      integrated FOC driver, dual 14-bit absolute magnetic encoders, CAN / CAN-FD.
+    gear_ratio: 9.0            # [ds]
+    torque_rated: 20.0         # [ds] continuous
+    torque_peak: 40.0          # [ds]
+    speed_rated: 10.472        # [ds] 100 rpm @ 24 V
+    speed_noload: 16.755       # [ds] 160 rpm @ 24 V
+    current_rated: 20.0        # [ds]
+    current_peak: 50.0         # [ds]
+    pole_pairs: 21             # [ds]
+    phase_resistance: 0.090    # [ds] @ 25 °C
+    phase_inductance: 61.0e-6  # [ds] @ 25 °C
+    mass: 0.896                # [ds]
+    diameter: 0.098            # [ds]
+    height: 0.0617             # [ds]
+    encoder_bits: 14           # [ds] output-side absolute, single turn
+    rotor_inertia: 1.2e-4      # [est] not published; pancake outrunner of this size class
+    friction_coulomb: 0.30     # [est] output side
+    damping_viscous: 0.15      # [est] output side
+    # MIT-mode CAN mapping limits (vendor defaults for the 8009 frame)
+    mit: {p_max: 12.5, v_max: 45.0, t_max: 54.0, kp_max: 500.0, kd_max: 5.0}   # [ds]
+    # mechanical interface used by the CAD (vendor drawing must be checked before machining)
+    iface: {stator_pcd: 0.086, stator_bolts: 8, stator_bolt: M4,
+            output_pcd: 0.040, output_bolts: 8, output_bolt: M4}               # [est]
+
+  DM-J4340-2EC:
+    vendor: Damiao
+    description: >-
+      Compact high-ratio joint, 40:1 planetary, integrated FOC driver,
+      dual 14-bit absolute magnetic encoders, CAN / CAN-FD.
+    gear_ratio: 40.0           # [ds]
+    torque_rated: 9.0          # [ds]
+    torque_peak: 27.0          # [ds]
+    speed_rated: 3.770         # [ds] 36 rpm
+    speed_noload: 5.498        # [ds] 52.5 rpm @ 24 V
+    current_rated: 2.5         # [ds]
+    current_peak: 8.0          # [ds]
+    torque_constant: 4.074     # [ds] N·m/A at the output
+    pole_pairs: 14             # [ds]
+    phase_resistance: 0.88     # [ds]
+    phase_inductance: 360.0e-6 # [ds]
+    mass: 0.362                # [ds]
+    diameter: 0.057            # [ds]
+    height: 0.0533             # [ds]
+    encoder_bits: 14           # [ds]
+    rotor_inertia: 2.0e-5      # [ds] rotor side
+    friction_coulomb: 0.45     # [est] output side (40:1 reflects more seal/gear drag)
+    damping_viscous: 0.35      # [est]
+    mit: {p_max: 12.5, v_max: 8.0, t_max: 28.0, kp_max: 500.0, kd_max: 5.0}    # [ds] 24 V
+    iface: {stator_pcd: 0.050, stator_bolts: 6, stator_bolt: M3,
+            output_pcd: 0.028, output_bolts: 6, output_bolt: M3}               # [est]
+
+  DM-J4310-2EC:
+    vendor: Damiao
+    description: >-
+      Light quasi-direct-drive joint (V1.1), 10:1 planetary, integrated FOC driver,
+      dual 14-bit absolute magnetic encoders, CAN / CAN-FD.
+    gear_ratio: 10.0           # [ds]
+    torque_rated: 3.0          # [ds]
+    torque_peak: 7.0           # [ds]
+    speed_rated: 12.566        # [ds] 120 rpm
+    speed_noload: 20.944       # [ds] 200 rpm @ 24 V
+    current_rated: 2.5         # [ds]
+    current_peak: 7.5          # [ds]
+    torque_constant: 0.945     # [ds] N·m/A at the output
+    pole_pairs: 14             # [ds]
+    phase_resistance: 0.85     # [ds]
+    phase_inductance: 345.0e-6 # [ds]
+    mass: 0.300                # [ds]
+    diameter: 0.057            # [ds] (56–57 mm depending on the listing)
+    height: 0.046              # [ds]
+    encoder_bits: 14           # [ds]
+    rotor_inertia: 1.8e-5      # [ds] rotor side
+    friction_coulomb: 0.10     # [est]
+    damping_viscous: 0.06      # [est]
+    mit: {p_max: 12.5, v_max: 30.0, t_max: 10.0, kp_max: 500.0, kd_max: 5.0}   # [ds] 24 V
+    iface: {stator_pcd: 0.050, stator_bolts: 6, stator_bolt: M3,
+            output_pcd: 0.028, output_bolts: 6, output_bolt: M3}               # [est]
