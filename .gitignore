@@ -24,3 +24,6 @@ assets/rafidain_farm_*.xml
 secrets*
 *.db
 node_modules/
+
+# live training stream (rewritten every step)
+runs/*/live.bin

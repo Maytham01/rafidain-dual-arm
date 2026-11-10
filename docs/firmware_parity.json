@@ -38,7 +38,7 @@
   "frames_identical": true
  },
  "timing": {
-  "host_cycle_us_upper_bound": 73.31626499999402,
+  "host_cycle_us_upper_bound": 68.06398000007903,
   "iters": 20000
  },
  "pass": {

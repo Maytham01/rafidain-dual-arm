@@ -114,9 +114,10 @@ class LiveStream:
 
     def write(self, env, it: int, samples: int):
         o, n = self.HEADER, self.n
-        q = env.qpos[:n].ravel()
-        mp = env.mocap_pos[:n].ravel()
-        mq = env.mocap_quat[:n].ravel()
+        npy = lambda x: x.detach().double().cpu().numpy() if torch.is_tensor(x) else x
+        q = npy(env.qpos[:n]).ravel()
+        mp = npy(env.mocap_pos[:n]).ravel()
+        mq = npy(env.mocap_quat[:n]).ravel()
         self.mm[o:o + q.size] = q
         o += q.size
         self.mm[o:o + mp.size] = mp
@@ -144,6 +145,7 @@ class PPOConfig:
     max_grad_norm: float = 1.0
     critic_lr: float = 5e-4          # the critic has its own optimiser: the actor's KL brake must not starve it
     live: bool = True                # publish 36 training stations for the live training window
+    gpu: bool = False                # physics + environment logic on the GPU (MuJoCo Warp + PyTorch)
     save_every: int = 100
     actor_hidden: tuple = (256, 128, 64)
     critic_hidden: tuple = (512, 256, 128)
@@ -161,7 +163,14 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
     run.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     torch.set_num_threads(2)
-    env = DualArmEnv(EnvConfig(**cfg.env))
+    if cfg.gpu:
+        from ..envs.gpu_env import DualArmEnvGPU
+        env = DualArmEnvGPU(EnvConfig(**cfg.env))
+    else:
+        env = DualArmEnv(EnvConfig(**cfg.env))
+    on_gpu = getattr(env, "on_gpu", False)
+    to_dev = (lambda x: x) if on_gpu else (lambda x: torch.from_numpy(x).to(dev))
+    to_f = (lambda x: x.float()) if on_gpu else (lambda x: torch.from_numpy(x.astype(np.float32)).to(dev))
     n, T = env.n, cfg.steps_per_env
     ac = ActorCritic(env.obs_dim, env.critic_dim, env.act_dim, cfg.actor_hidden, cfg.critic_hidden, cfg.init_std).to(dev)
     actor_params = list(ac.actor.parameters()) + [ac.log_std]
@@ -208,8 +217,8 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
         ac.eval()
         with torch.no_grad():
             for t in range(T):
-                o = torch.from_numpy(obs).to(dev)
-                c = torch.from_numpy(cobs).to(dev)
+                o = to_dev(obs)
+                c = to_dev(cobs)
                 ac.obs_norm.update(o)
                 ac.critic_norm.update(c)
                 mu = ac.mean(o)
@@ -219,13 +228,12 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
                 buf_lp[t] = _gauss_logp(a, mu, std)
                 v = ac.value(c)
                 buf_v[t] = v
-                obs, cobs, r, term, trunc, info = env.step(a.cpu().numpy())
+                obs, cobs, r, term, trunc, info = env.step(a if on_gpu else a.cpu().numpy())
                 if live is not None:
                     live.write(env, it, samples + (t + 1) * n)
-                r_t = torch.from_numpy(r).to(dev)
-                r_t = r_t + cfg.gamma * v * torch.from_numpy(trunc.astype(np.float32)).to(dev)   # bootstrap time-outs
+                r_t = to_dev(r) + cfg.gamma * v * to_f(trunc)                     # bootstrap time-outs
                 buf_r[t] = r_t
-                buf_d[t] = torch.from_numpy((term | trunc).astype(np.float32)).to(dev)
+                buf_d[t] = to_f(term | trunc)
                 done = info["done"]
                 if done.any():
                     ep_returns += info["ep_return"][done].tolist()
@@ -237,7 +245,7 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
                     goal_ok += info["success"][gd].tolist()
                     goal_pe += info["pos_err"][gd].max(axis=1).tolist()
                     goal_re += info["rot_err"][gd].max(axis=1).tolist()
-            last_v = ac.value(torch.from_numpy(cobs).to(dev))
+            last_v = ac.value(to_dev(cobs))
         # GAE
         adv = torch.zeros(T, n, device=dev)
         gae = torch.zeros(n, device=dev)

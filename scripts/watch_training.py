@@ -9,6 +9,7 @@ the actual training batch, including resets and the occasional collision that en
 """
 import argparse
 import csv
+import json
 import math
 import os
 import pathlib
@@ -94,6 +95,12 @@ def main():
     while not live.exists() or live.stat().st_size < HEADER * 8:
         time.sleep(0.5)
     mm = np.memmap(live, dtype=np.float64, mode="r")
+    try:
+        conf = json.loads((run / "config.json").read_text(encoding="utf-8"))
+        n_par = conf["env"]["num_envs"]
+        where = "GPU (MuJoCo Warp)" if conf["ppo"].get("gpu") else "CPU (mujoco.batch)"
+    except Exception:
+        n_par, where = "?", "?"
     n, nq, nm = (int(v) for v in mm[1:4])
     m = mujoco.MjModel.from_xml_path(mjcf.farm_path(n))
     m.light_castshadow[:] = 0          # a monitoring window: no shadows / reflections, so it costs the
@@ -130,7 +137,7 @@ def main():
                 last_row = next((r for r in reversed(rows) if r.get("success")), {})
                 left = "RAFIDAIN R7 — live training\\nstations shown\\nstations training\\niteration\\nsimulated samples\\n" \
                        "goals reached (with exploration noise)\\nmedian position error\\nexploration noise std"
-                right = (f"\\n{n}\\n1024 in parallel\\n{it}\\n{samples / 1e6:.2f} M\\n"
+                right = (f"\\n{n}\\n{n_par} in parallel on the {where}\\n{it}\\n{samples / 1e6:.2f} M\\n"
                          f"{100 * fnum(last_row, 'success'):.1f} %\\n{1000 * fnum(last_row, 'pos_err_med'):.1f} mm\\n"
                          f"{fnum(last_row, 'std'):.3f}")
                 v.set_texts([(mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos.mjGRID_TOPLEFT,
