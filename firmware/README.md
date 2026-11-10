@@ -18,8 +18,8 @@ firmware/
 ## 1. التوليد والتحقّق (على الحاسوب)
 
 ```bash
-python -m rafidain.export.firmware --policy runs/reach_v4/model_last.pt
-python -m rafidain.export.verify  --policy runs/reach_v4/model_last.pt
+python -m rafidain.export.firmware --policy runs/final_policy.pt
+python -m rafidain.export.verify  --policy runs/final_policy.pt
 ```
 
 الأمر الثاني يترجم الكود بـ gcc ثم يقارن **كل** مخرجاته بالمحاكي و PyTorch على آلاف المدخلات العشوائية،
@@ -27,13 +27,15 @@ python -m rafidain.export.verify  --policy runs/reach_v4/model_last.pt
 
 | ما يُقارَن | المرجع | أكبر فرق مُقاس |
 |---|---|---|
-| موضع واتجاه الأداة (FK) | MuJoCo `site_xpos/xmat` | 7×10⁻¹⁶ m |
-| عزوم الجاذبية + كوريوليس (نيوتن-أويلر) | MuJoCo `qfrc_bias` | 2×10⁻¹⁴ N·m |
-| طبقة فضاء المهمة (DLS + الفضاء الصفري + المتحكّم الكلاسيكي) | Python | 7×10⁻¹⁴ rad |
-| متجه الملاحظة (86 قيمة) | بيئة التعلّم | 0 (مطابق بالبت) |
-| خرج الشبكة | PyTorch float32 | ≈1×10⁻⁸ |
-| ONNX Runtime | PyTorch | ≈1×10⁻⁸ |
-| إطارات MIT لمحرّكات Damiao | مرجع Python للبروتوكول | مطابقة بايت ببايت، والفك ضمن 1 LSB |
+| موضع واتجاه الأداة (FK) | MuJoCo | 7e-16 m |
+| الجاذبية + كوريوليس (نيوتن-أويلر) | MuJoCo `qfrc_bias` | 3e-14 N·m |
+| طبقة فضاء المهمة كاملة (القانون الكلاسيكي، جدولة الصلاحية، وزن الحدود، الفضاء الصفري) | Python | 1e-13 rad |
+| متجه الملاحظة (86 قيمة) | بيئة التعلّم | 6e-08 (تقريب float32) |
+| خرج الشبكة المدرَّبة | PyTorch | 6e-07 |
+| ONNX Runtime | PyTorch | 4e-07 |
+| إطارات MIT لمحرّكات Damiao | مرجع البروتوكول | مطابقة بايت ببايت |
+
+كل سطر على 2000 عيّنة عشوائية أو أكثر (`docs/firmware_parity.json`).
 
 ## 2. اللوحة المقترحة
 

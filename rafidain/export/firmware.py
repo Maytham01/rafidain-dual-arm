@@ -96,6 +96,8 @@ def model_header(m: mujoco.MjModel | None = None) -> str:
     w(f"#define RF_LAMBDA {ts.LAMBDA:.17g}")
     w(f"#define RF_LAMBDA_NULL {ts.LAMBDA_NULL:.17g}")
     w(f"#define RF_K_POST {ts.K_POST:.17g}")
+    w(f"#define RF_LIMIT_MARGIN {ts.LIMIT_MARGIN:.17g}")
+    w(f"#define RF_W_MIN_SQRT {ts.W_MIN ** 0.5:.17g}")
     w(f"#define RF_RESIDUAL {1 if (cfg.action_space == 'task' and cfg.residual) else 0}")
     w(f"#define RF_RES_KP {cfg.res_k_pos:.17g}")
     w(f"#define RF_RES_KR {cfg.res_k_rot:.17g}")

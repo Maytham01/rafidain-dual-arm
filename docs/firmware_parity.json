@@ -1,40 +1,40 @@
 {
  "fk": {
-  "n": 300,
-  "max_pos_err_m": 5.551115123125783e-16,
-  "max_rot_err": 8.881784197001252e-16
+  "n": 2000,
+  "max_pos_err_m": 6.661338147750939e-16,
+  "max_rot_err": 1.2212453270876722e-15
  },
  "bias": {
-  "n": 300,
-  "max_abs_err_Nm": 1.9539925233402755e-14,
-  "max_ref_Nm": 16.90024252299529
+  "n": 2000,
+  "max_abs_err_Nm": 2.842170943040401e-14,
+  "max_ref_Nm": 22.309466171139952
  },
  "obs": {
-  "n": 256,
-  "max_abs_err": 0.0
+  "n": 1984,
+  "max_abs_err": 5.960464477539063e-08
  },
  "policy": {
-  "n": 256,
-  "max_abs_err": 9.778887033462524e-09,
-  "trained": false,
-  "checkpoint": null
+  "n": 1984,
+  "max_abs_err": 5.960464477539062e-07,
+  "trained": true,
+  "checkpoint": "runs/final_policy.pt"
  },
  "onnx": {
-  "n": 256,
-  "max_abs_err": 7.450580596923828e-09
+  "n": 1984,
+  "max_abs_err": 3.5762786865234375e-07
  },
  "action_layer": {
-  "n": 300,
-  "max_abs_err_rad": 6.537131946871e-14
+  "n": 2000,
+  "max_abs_err_rad": 1.4721557306529576e-13
  },
  "mit": {
-  "n": 300,
+  "n": 2000,
   "frames_identical": true,
   "roundtrip_within_1_lsb": true,
   "id_err_decoded": true
  },
  "timing": {
-  "host_cycle_us_upper_bound": 72.19738000000007,
+  "host_cycle_us_upper_bound": 70.25125999998636,
   "iters": 20000
  },
  "pass": {

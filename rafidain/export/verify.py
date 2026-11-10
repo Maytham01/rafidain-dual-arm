@@ -192,11 +192,12 @@ def verify(policy_path: str | None, n: int = 2000, seed: int = 0) -> dict:
                 e_p_, e_r_ = gpos[a_] - p_t, rot_error(grot[a_], r_t)
                 base = resolved_rate(e_p_, e_r_, env.cfg.res_k_pos, env.cfg.res_k_rot)
                 base[6] = 0.0
-                gate = np.clip(max(np.linalg.norm(e_p_) / env.cfg.gate_pos, np.linalg.norm(e_r_) / env.cfg.gate_rot), 0, 1)
+                gate = np.clip(max(np.linalg.norm(e_p_) / env.cfg.gate_pos, np.linalg.norm(e_r_) / env.cfg.gate_rot), 0, 1) ** 2
                 scale = np.r_[np.full(6, env.cfg.res_scale * gate), 1.0]
                 a_tot = np.clip(base.astype(np.float32).astype(np.float64) + np.clip(act[sl], -1, 1) * scale, -1, 1)
                 a_tot = a_tot.astype(np.float32).astype(np.float64)
-            new[sl] = q_des[sl] + task_to_joint(jac, a_tot, q[sl], sp.home, sp.dt * sp.decimation, dq_lim[:7])
+            new[sl] = q_des[sl] + task_to_joint(jac, a_tot, q[sl], sp.home, sp.dt * sp.decimation, dq_lim[:7],
+                                                base=q_des[sl], lo=(idx.lo + soft)[sl], hi=(idx.hi - soft)[sl])
         new = np.clip(new, q - env.cfg.track_window, q + env.cfg.track_window)
         new = np.clip(new, idx.lo + soft, idx.hi - soft)
         rows.append(np.concatenate([q, q_des, act, gpos.ravel(), grot.ravel()]))

@@ -142,38 +142,57 @@ def mass_breakdown():
     _save(fig, "mass_breakdown.png")
 
 
-def training(run: pathlib.Path):
-    rows = list(csv.DictReader(open(run / "log.csv", encoding="utf-8")))
-    f = lambda k: np.array([float(r[k]) if r[k] not in ("", None) else np.nan for r in rows])
-    ms = f("samples") / 1e6
-    fig, axs = plt.subplots(1, 3, figsize=(12, 3.5))
-    def smooth(x, k=15):
-        x = np.asarray(x, float)
-        out = np.full_like(x, np.nan)
-        for i in range(len(x)):
-            w = x[max(0, i - k):i + 1]
-            w = w[np.isfinite(w)]
-            out[i] = w.mean() if len(w) else np.nan
-        return out
-    axs[0].plot(ms, 100 * smooth(f("success")), color=BLUE)
-    axs[0].set_title("goals reached (both arms, 1 cm & 5.7°)", loc="left")
-    axs[0].set_ylabel("%")
-    axs[1].plot(ms, 1000 * smooth(f("pos_err_med")), color=BLUE)
-    axs[1].set_yscale("log")
-    axs[1].set_title("median position error at goal end [mm]", loc="left")
-    axs[2].plot(ms, np.degrees(smooth(f("rot_err_med"))), color=BLUE)
-    axs[2].set_yscale("log")
-    axs[2].set_title("median orientation error [deg]", loc="left")
+def _log(path):
+    rows = {}
+    for r in csv.DictReader(open(path, encoding="utf-8")):
+        rows[int(r["iter"])] = r                      # a resumed run re-logs a few iterations: keep the last
+    return [rows[k] for k in sorted(rows)]
+
+
+def training_lineage():
+    """Learning curves of the final policy: v5 (0–300) → v6 (from v5@300, 0–700) → v7 (from v6@700, 0–200)."""
+    stages = [("v5: residual policy + authority gate", ROOT / "runs/reach_v5/log.csv", 300),
+              ("v6: separate critic optimiser", ROOT / "runs/reach_v6/log.csv", 700),
+              ("v7: joint-limit-weighted layer", ROOT / "runs/reach_v7/log.csv", 200)]
+    fig, axs = plt.subplots(1, 2, figsize=(12, 3.8))
+    off, colors = 0.0, [BLUE, ORANGE, AQUA]
+    for (label, path, upto), col in zip(stages, colors):
+        if not path.exists():
+            continue
+        rows = [r for r in _log(path) if int(r["iter"]) < upto]
+        x = off + np.array([float(r["samples"]) for r in rows]) / 1e6 - (float(rows[0]["samples"]) - 24 * 1024) / 1e6
+        f = lambda k: np.array([float(r[k]) if r[k] not in ("", None) else np.nan for r in rows])
+        def smooth(v, k=10):
+            out = np.full_like(v, np.nan)
+            for i in range(len(v)):
+                w = v[max(0, i - k):i + 1]
+                w = w[np.isfinite(w)]
+                out[i] = w.mean() if len(w) else np.nan
+            return out
+        axs[0].plot(x, 100 * smooth(f("success")), color=col, label=label)
+        axs[1].plot(x, 1000 * smooth(f("pos_err_med")), color=col, label=label)
+        for ax in axs:
+            ax.axvline(x[0], color=GRID, lw=1)
+        off = x[-1]
+    axs[0].set_title("goals reached in training [%] (noisy)", loc="left")
+    axs[1].set_title("median position error in training [mm]", loc="left")
+    axs[1].set_ylim(0, None)
     for ax in axs:
         ax.set_xlabel("simulated samples [millions]")
-    fig.suptitle(f"Learning curves — {run.name} (1024 stations in parallel)", x=0.01, ha="left", fontweight="bold", color=INK)
+    axs[1].legend(fontsize=8, loc="upper right")
+    fig.suptitle("Training lineage of the final policy — 1024 stations in parallel", x=0.01, y=1.03, ha="left",
+                 fontweight="bold", color=INK)
     _save(fig, "training_curves.png")
+
+
+def training(run: pathlib.Path):
+    training_lineage()
 
 
 def evaluation(path: pathlib.Path):
     ev = json.loads(path.read_text(encoding="utf-8"))
     names = [k for k in ("policy", "classic_rr", "classic") if k in ev]
-    label = {"policy": "learned policy", "classic_rr": "resolved-rate (classic)", "classic": "IK + joint ramp (classic)"}
+    label = {"policy": "classical law" + chr(10) + "+ learned residual", "classic_rr": "resolved-rate" + chr(10) + "(classical)", "classic": "IK + joint ramp" + chr(10) + "(classical)"}
     colors = {"policy": BLUE, "classic_rr": ORANGE, "classic": AQUA}
     metrics = [("success_rate", "goals reached [%]", 100.0, None), ("pos_err_mm", "median position error [mm]", 1.0, "median"),
                ("collisions_per_goal", "collisions per 100 goals", 100.0, None)]
@@ -186,8 +205,8 @@ def evaluation(path: pathlib.Path):
             ax.text(xi, v, f"{v:.1f}", ha="center", va="bottom", fontsize=9, color=INK2)
         ax.set_xticks(x, [label[n] for n in names], fontsize=8)
         ax.set_title(title, loc="left")
-    fig.suptitle("Same stations, same goals, same randomised physics and sensor noise", x=0.01, ha="left",
-                 fontweight="bold", color=INK)
+    fig.suptitle("Final evaluation — 1500 goals per controller, same randomised physics and sensor noise", x=0.01, y=1.04,
+                 ha="left", fontweight="bold", color=INK)
     _save(fig, "evaluation.png")
 
 

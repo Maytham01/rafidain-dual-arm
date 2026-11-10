@@ -266,40 +266,52 @@ static void chol_solve6(R A[6][6], R B[6][RF_NJ]) {
     }
 }
 
-/* task-space action of one arm → joint set-point increment (see control/task_space.py) */
-void rf_task_to_joint(int arm, const R q[RF_NJ], const float act[7], R dq[RF_NJ]) {
-    R jac[6][RF_NJ], X[6][RF_NJ], A[6][6], x[6], a[7];
+/* one weighted DLS solve: J⁺_W,λ x + (I − J⁺_W,μ J)·W·post  (see control/task_space.py) */
+static void weighted_step(R jac[6][RF_NJ], const R x[6], const R post[RF_NJ], const R w[RF_NJ], R dq[RF_NJ]) {
+    R A[6][6], A0[6][6], X[6][RF_NJ], Y[6][RF_NJ], wpost[RF_NJ], jwp[6];
+    for (int i = 0; i < 6; ++i) {
+        for (int j = 0; j < 6; ++j) {
+            R s = 0;
+            for (int k = 0; k < RF_NJ; ++k) s += jac[i][k] * w[k] * jac[j][k];
+            A[i][j] = s + ((i == j) ? RF_LAMBDA * RF_LAMBDA : 0);
+            A0[i][j] = s + ((i == j) ? RF_LAMBDA_NULL * RF_LAMBDA_NULL : 0);
+        }
+        for (int k = 0; k < RF_NJ; ++k) X[i][k] = Y[i][k] = jac[i][k] * w[k];
+    }
+    chol_solve6(A, X);                          /* X = (J W Jᵀ + λ²)⁻¹ J W ,  J⁺_W,λ = Xᵀ */
+    chol_solve6(A0, Y);                         /* Y = (J W Jᵀ + μ²)⁻¹ J W ,  J⁺_W,μ = Yᵀ */
+    for (int k = 0; k < RF_NJ; ++k) wpost[k] = w[k] * post[k];
+    for (int i = 0; i < 6; ++i) {
+        R s = 0;
+        for (int k = 0; k < RF_NJ; ++k) s += jac[i][k] * wpost[k];
+        jwp[i] = s;
+    }
+    for (int j = 0; j < RF_NJ; ++j) {
+        R s = wpost[j];
+        for (int i = 0; i < 6; ++i) s += X[i][j] * x[i] - Y[i][j] * jwp[i];
+        dq[j] = s;
+    }
+}
+
+/* task-space action of one arm → joint set-point increment, with joint-limit weighting (Chan & Dubey) */
+void rf_task_to_joint(int arm, const R q[RF_NJ], const R q_des[RF_NJ], const float act[7], R dq[RF_NJ]) {
+    R jac[6][RF_NJ], x[6], a[7], post[RF_NJ], w[RF_NJ];
     for (int i = 0; i < 7; ++i) a[i] = clampr(act[i], -1, 1);
     for (int k = 0; k < 3; ++k) { x[k] = a[k] * RF_V_LIN * RF_POLICY_DT; x[3 + k] = a[3 + k] * RF_W_ANG * RF_POLICY_DT; }
     rf_jacobian(arm, q, jac);
-    for (int i = 0; i < 6; ++i) {
-        for (int j = 0; j < 6; ++j) {
-            R s = (i == j) ? RF_LAMBDA * RF_LAMBDA : 0;
-            for (int k = 0; k < RF_NJ; ++k) s += jac[i][k] * jac[j][k];
-            A[i][j] = s;
-        }
-        for (int k = 0; k < RF_NJ; ++k) X[i][k] = jac[i][k];
+    R sgain = 0.5 * (a[6] + 1) * RF_K_POST * RF_POLICY_DT;
+    for (int j = 0; j < RF_NJ; ++j) { post[j] = (RF_Q_HOME[arm * RF_NJ + j] - q[j]) * sgain; w[j] = 1; }
+    weighted_step(jac, x, post, w, dq);
+    for (int j = 0; j < RF_NJ; ++j) {          /* second pass: weight joints moving into a near limit */
+        int i = arm * RF_NJ + j;
+        R room = dq[j] > 0 ? RF_Q_HI_CMD[i] - q_des[j] : q_des[j] - RF_Q_LO_CMD[i];
+        R r = clampr(room / RF_LIMIT_MARGIN, RF_W_MIN_SQRT, 1);
+        w[j] = r * r;
     }
-    R A0[6][6], Y[6][RF_NJ];
-    for (int i = 0; i < 6; ++i) {
-        for (int j = 0; j < 6; ++j) A0[i][j] = A[i][j] + ((i == j) ? RF_LAMBDA_NULL * RF_LAMBDA_NULL - RF_LAMBDA * RF_LAMBDA : 0);
-        for (int k = 0; k < RF_NJ; ++k) Y[i][k] = jac[i][k];
-    }
-    chol_solve6(A, X);                                     /* X = (J Jᵀ + λ²I)⁻¹ J ,  J⁺_λ = Xᵀ (task)      */
-    chol_solve6(A0, Y);                                    /* Y = (J Jᵀ + μ²I)⁻¹ J ,  J⁺_μ = Yᵀ (projector) */
-    R post[RF_NJ], jpost[6], sgain = 0.5 * (a[6] + 1) * RF_K_POST * RF_POLICY_DT;
-    for (int j = 0; j < RF_NJ; ++j) post[j] = (RF_Q_HOME[arm * RF_NJ + j] - q[j]) * sgain;
-    for (int i = 0; i < 6; ++i) {
-        R s = 0;
-        for (int k = 0; k < RF_NJ; ++k) s += jac[i][k] * post[k];
-        jpost[i] = s;
-    }
+    weighted_step(jac, x, post, w, dq);
     R ratio = 1;
     for (int j = 0; j < RF_NJ; ++j) {
-        R s = post[j];
-        for (int i = 0; i < 6; ++i) s += X[i][j] * x[i] - Y[i][j] * jpost[i];   /* J⁺_λ x + (I − J⁺_μ J)·post */
-        dq[j] = s;
-        R r = fabs(s) / RF_DQ_MAX[arm * RF_NJ + j];
+        R r = fabs(dq[j]) / RF_DQ_MAX[arm * RF_NJ + j];
         if (r > ratio) ratio = r;
     }
     for (int j = 0; j < RF_NJ; ++j) dq[j] /= ratio;
@@ -322,7 +334,8 @@ void rf_base_action(const rf_state_t *s, float base[RF_NQ], R gate[RF_NA]) {
                     + (s->goal_pos[a][2] - p[2]) * (s->goal_pos[a][2] - p[2]));
         R eo = sqrt(er[0] * er[0] + er[1] * er[1] + er[2] * er[2]);
         R g = ep / RF_GATE_POS > eo / RF_GATE_ROT ? ep / RF_GATE_POS : eo / RF_GATE_ROT;
-        gate[a] = clampr(g, 0, 1);                      /* authority of the learned correction */
+        g = clampr(g, 0, 1);
+        gate[a] = g * g;                                /* authority of the learned correction */
     }
 }
 
@@ -338,7 +351,7 @@ void rf_apply_action(rf_state_t *s, const float act[RF_NQ]) {
 #else
     for (int j = 0; j < RF_NQ; ++j) total[j] = act[j];
 #endif
-    for (int a = 0; a < RF_NA; ++a) rf_task_to_joint(a, &s->q[a * RF_NJ], &total[a * 7], &dq[a * RF_NJ]);
+    for (int a = 0; a < RF_NA; ++a) rf_task_to_joint(a, &s->q[a * RF_NJ], &s->q_des[a * RF_NJ], &total[a * 7], &dq[a * RF_NJ]);
 #else
     for (int j = 0; j < RF_NQ; ++j) dq[j] = clampr(act[j], -1, 1) * RF_DQ_MAX[j];
 #endif

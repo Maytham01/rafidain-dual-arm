@@ -63,7 +63,7 @@ void rf_policy(const float obs[], float action[RF_NQ]);           /* MLP, normal
 void rf_apply_action(rf_state_t *s, const float action[RF_NQ]);  /* → new q_des */
 void rf_base_action(const rf_state_t *s, float base[RF_NQ], RF_REAL gate[RF_NA]); /* classical law + authority of the correction */
 void rf_jacobian(int arm, const RF_REAL q[RF_NJ], RF_REAL jac[6][RF_NJ]);
-void rf_task_to_joint(int arm, const RF_REAL q[RF_NJ], const float act[7], RF_REAL dq[RF_NJ]);
+void rf_task_to_joint(int arm, const RF_REAL q[RF_NJ], const RF_REAL q_des[RF_NJ], const float act[7], RF_REAL dq[RF_NJ]);
 
 /* 500 Hz set-points inside a policy step (k = 0 … RF_CHUNKS-1) -------------- */
 void rf_setpoint(const rf_state_t *s, int k, RF_REAL q_cmd[RF_NQ], RF_REAL v_cmd[RF_NQ],

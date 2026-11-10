@@ -364,7 +364,7 @@ class DualArmEnv:
         cfg = self.cfg
         ep = np.linalg.norm(self._e_p_meas, axis=2)
         er = np.linalg.norm(self._e_r_meas, axis=2)
-        g = np.clip(np.maximum(ep / cfg.gate_pos, er / cfg.gate_rot), 0.0, 1.0)            # (n, 2)
+        g = np.clip(np.maximum(ep / cfg.gate_pos, er / cfg.gate_rot), 0.0, 1.0) ** 2       # (n, 2)
         out = np.repeat(g, 7, axis=1)
         out[:, 6::7] = 1.0
         return out
@@ -372,7 +372,8 @@ class DualArmEnv:
     def task_delta(self, a: np.ndarray, q: np.ndarray) -> np.ndarray:
         jac = self.jacobians()
         dq = task_to_joint(jac, a.reshape(self.n, 2, 7), q.reshape(self.n, 2, 7), self.home[:7],
-                           self.dt, self.dq_max[:7])
+                           self.dt, self.dq_max[:7], base=self.q_des.reshape(self.n, 2, 7),
+                           lo=self.lo_cmd.reshape(2, 7), hi=self.hi_cmd.reshape(2, 7))
         return dq.reshape(self.n, 14)
 
     # ── access for rendering / evaluation ────────────────────────────────────

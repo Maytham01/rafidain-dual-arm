@@ -73,12 +73,13 @@ class ActorCritic(nn.Module):
         self.actor = mlp(obs_dim, self.actor_hidden, act_dim, out_gain=0.01)
         self.critic = mlp(critic_dim, self.critic_hidden, 1, out_gain=1.0)
         self.log_std = nn.Parameter(torch.full((act_dim,), math.log(init_std)))
+        self.std_max = 0.30
 
     def mean(self, obs: torch.Tensor) -> torch.Tensor:
         return self.actor(self.obs_norm(obs))
 
     def std(self) -> torch.Tensor:
-        return torch.exp(self.log_std).clamp(0.02, 2.0)
+        return torch.exp(self.log_std).clamp(0.02, self.std_max)
 
     def value(self, cobs: torch.Tensor) -> torch.Tensor:
         return self.critic(self.critic_norm(cobs)).squeeze(-1)
@@ -93,6 +94,37 @@ class DeployPolicy(nn.Module):
 
     def forward(self, obs: torch.Tensor) -> torch.Tensor:
         return torch.clamp(self.actor(self.norm(obs)), -1.0, 1.0)
+
+
+# ── live stream of a few training stations (read by scripts/watch_training.py) ──
+class LiveStream:
+    """Shared-memory snapshot of the first stations of the batch, rewritten after every step.
+
+    Layout (float64): [counter, n, nq, nmocap, iteration, samples, qpos (n·nq), mocap_pos (n·nm·3), mocap_quat (n·nm·4)]
+    """
+    HEADER = 6
+
+    def __init__(self, path: pathlib.Path, env, n: int = 36):
+        self.n = min(n, env.n)
+        self.nq, self.nm = env.model.nq, env.model.nmocap
+        size = self.HEADER + self.n * (self.nq + self.nm * 7)
+        self.mm = np.memmap(path, dtype=np.float64, mode="w+", shape=(size,))
+        self.mm[1:4] = [self.n, self.nq, self.nm]
+        self.counter = 0
+
+    def write(self, env, it: int, samples: int):
+        o, n = self.HEADER, self.n
+        q = env.qpos[:n].ravel()
+        mp = env.mocap_pos[:n].ravel()
+        mq = env.mocap_quat[:n].ravel()
+        self.mm[o:o + q.size] = q
+        o += q.size
+        self.mm[o:o + mp.size] = mp
+        o += mp.size
+        self.mm[o:o + mq.size] = mq
+        self.mm[4:6] = [it, samples]
+        self.counter += 1
+        self.mm[0] = self.counter                     # written last: the reader knows a new frame is complete
 
 
 # ── training ────────────────────────────────────────────────────────────────
@@ -111,6 +143,7 @@ class PPOConfig:
     entropy_coef: float = 0.0
     max_grad_norm: float = 1.0
     critic_lr: float = 5e-4          # the critic has its own optimiser: the actor's KL brake must not starve it
+    live: bool = True                # publish 36 training stations for the live training window
     save_every: int = 100
     actor_hidden: tuple = (256, 128, 64)
     critic_hidden: tuple = (512, 256, 128)
@@ -159,6 +192,7 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
     buf_mu = torch.zeros(T, n, env.act_dim, device=dev)
 
     obs, cobs = env.reset()
+    live = LiveStream(run / "live.bin", env) if cfg.live else None
     log_f = open(run / "log.csv", "a", newline="", encoding="utf-8")
     log = csv.writer(log_f)
     if start_it == 0:
@@ -186,6 +220,8 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
                 v = ac.value(c)
                 buf_v[t] = v
                 obs, cobs, r, term, trunc, info = env.step(a.cpu().numpy())
+                if live is not None:
+                    live.write(env, it, samples + (t + 1) * n)
                 r_t = torch.from_numpy(r).to(dev)
                 r_t = r_t + cfg.gamma * v * torch.from_numpy(trunc.astype(np.float32)).to(dev)   # bootstrap time-outs
                 buf_r[t] = r_t

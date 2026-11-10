@@ -98,7 +98,7 @@ def test_task_layer_tracks_commanded_twist(model):
 
 def test_environment_runs_and_holds(model):
     from rafidain.envs.dual_arm import DualArmEnv, EnvConfig
-    env = DualArmEnv(EnvConfig(num_envs=16, seed=0, p_reset_home=1.0))
+    env = DualArmEnv(EnvConfig(num_envs=16, seed=0, p_reset_home=1.0, action_space="joint", residual=False))  # zero = hold
     obs, critic = env.reset()
     assert obs.shape == (16, env.obs_dim) and critic.shape == (16, env.critic_dim)
     for _ in range(25):
