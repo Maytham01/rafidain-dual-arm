@@ -108,8 +108,9 @@ class PPOConfig:
     lr: float = 1e-3
     desired_kl: float = 0.01
     value_coef: float = 1.0
-    entropy_coef: float = 0.001
+    entropy_coef: float = 0.0
     max_grad_norm: float = 1.0
+    critic_lr: float = 5e-4          # the critic has its own optimiser: the actor's KL brake must not starve it
     save_every: int = 100
     actor_hidden: tuple = (256, 128, 64)
     critic_hidden: tuple = (512, 256, 128)
@@ -121,7 +122,8 @@ def _gauss_logp(a, mean, std):
     return (-0.5 * ((a - mean) / std) ** 2 - torch.log(std) - 0.5 * math.log(2 * math.pi)).sum(-1)
 
 
-def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None, device: str | None = None) -> pathlib.Path:
+def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None, device: str | None = None,
+          init_from: str | None = None) -> pathlib.Path:
     run = pathlib.Path(run_dir)
     run.mkdir(parents=True, exist_ok=True)
     dev = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -129,13 +131,19 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
     env = DualArmEnv(EnvConfig(**cfg.env))
     n, T = env.n, cfg.steps_per_env
     ac = ActorCritic(env.obs_dim, env.critic_dim, env.act_dim, cfg.actor_hidden, cfg.critic_hidden, cfg.init_std).to(dev)
-    opt = torch.optim.Adam(ac.parameters(), lr=cfg.lr)
+    actor_params = list(ac.actor.parameters()) + [ac.log_std]
+    opt = torch.optim.Adam(actor_params, lr=cfg.lr)
+    opt_c = torch.optim.Adam(ac.critic.parameters(), lr=cfg.critic_lr)
     lr = cfg.lr
     start_it = 0
+    if init_from:                       # warm start: weights + normalisers, fresh optimisers
+        ac.load_state_dict(torch.load(init_from, map_location=dev, weights_only=False)["model"])
     if resume:
         ck = torch.load(resume, map_location=dev, weights_only=False)
         ac.load_state_dict(ck["model"])
         opt.load_state_dict(ck["optim"])
+        if "optim_c" in ck:
+            opt_c.load_state_dict(ck["optim_c"])
         start_it, lr = ck["iteration"] + 1, ck.get("lr", cfg.lr)
     (run / "config.json").write_text(json.dumps({"ppo": asdict(cfg), "env": asdict(env.cfg),
                                                  "obs_dim": env.obs_dim, "critic_dim": env.critic_dim,
@@ -243,9 +251,12 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
                 ent = (torch.log(std) + 0.5 * math.log(2 * math.pi * math.e)).sum()
                 loss = pi_loss + cfg.value_coef * v_loss - cfg.entropy_coef * ent
                 opt.zero_grad(set_to_none=True)
+                opt_c.zero_grad(set_to_none=True)
                 loss.backward()
-                nn.utils.clip_grad_norm_(ac.parameters(), cfg.max_grad_norm)
+                nn.utils.clip_grad_norm_(actor_params, cfg.max_grad_norm)      # separate clipping: the large value
+                nn.utils.clip_grad_norm_(ac.critic.parameters(), cfg.max_grad_norm)   # gradient must not shrink the policy's
                 opt.step()
+                opt_c.step()
                 vls.append(v_loss.item())
                 pls.append(pi_loss.item())
         samples += N
@@ -266,7 +277,7 @@ def train(run_dir: str | pathlib.Path, cfg: PPOConfig, resume: str | None = None
             ep_returns, ep_lens, hits, ends = [], [], 0, 0
             goal_ok, goal_pe, goal_re = [], [], []
         if (it + 1) % cfg.save_every == 0 or it == cfg.iterations - 1:
-            ck = {"model": ac.state_dict(), "optim": opt.state_dict(), "iteration": it, "lr": lr,
+            ck = {"model": ac.state_dict(), "optim": opt.state_dict(), "optim_c": opt_c.state_dict(), "iteration": it, "lr": lr,
                   "arch": {"obs_dim": env.obs_dim, "critic_dim": env.critic_dim, "act_dim": env.act_dim,
                            "actor_hidden": list(cfg.actor_hidden), "critic_hidden": list(cfg.critic_hidden)}}
             torch.save(ck, run / f"model_{it + 1:05d}.pt")
